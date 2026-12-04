@@ -73,7 +73,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 <path d="M330 238 Q372 214 414 238 Z" fill="#F07A8E"/>
 <circle cx="292" cy="318" r="30" fill="#B9581C"/><circle cx="388" cy="318" r="30" fill="#B9581C"/>
 <path d="M236 236 H444 V286 Q444 312 418 312 H262 Q236 312 236 286 Z" fill="#D96F28"/>
-<g class="qscarf"><path d="M232 224 H448 V252 H232 Z" fill="#D62828"/><path d="M236 233 H444" stroke="#fff" stroke-width="5" stroke-dasharray="16 10"/><path d="M262 248 L248 322 L284 322 L288 248 Z" fill="#D62828"/><path d="M250 308 H284" stroke="#fff" stroke-width="5"/></g>
+<g class="qscarf"><path d="M232 224 H448 V252 H232 Z" fill="#D62828"/><path d="M236 233 H444" stroke="#0B3D91" stroke-width="6" stroke-dasharray="16 10"/><path d="M262 248 L248 322 L284 322 L288 248 Z" fill="#D62828"/><path d="M250 308 H284" stroke="#0B3D91" stroke-width="6"/></g>
 <g id="bow" fill="#FF5C8D"><path d="M340 266 L310 252 V280 Z"/><path d="M340 266 L370 252 V280 Z"/><circle cx="340" cy="266" r="7"/></g>
 <g id="head">
 <rect x="337" y="10" width="6" height="26" rx="3" fill="#0B1F63"/>
@@ -326,13 +326,16 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 <div class="wcd" id="wcd"></div>
 </div>
 <style>
-body.quito{background:linear-gradient(170deg,#0D3B8C 0%,#1B76C8 55%,#3FA9E8 100%)}
+body.quito{background:linear-gradient(175deg,#4FB3EC 0%,#1B76C8 45%,#0D3B8C 100%)}
 .flags{position:fixed;top:0;left:0;right:0;height:30px;display:none;justify-content:space-between;pointer-events:none;border-top:3px solid rgba(255,255,255,.7);padding:0 2px}
 body.quito .flags{display:flex}
-.flags span{width:4.6%;height:24px;clip-path:polygon(0 0,100% 0,50% 100%);background:#D62828}
-.flags span:nth-child(3n+2){background:#fff}.flags span:nth-child(3n){background:#FFD23F}
-body.quito .logo .t2{background:#D62828;box-shadow:0 4px 0 #8E1717}
+.flags span{width:4.6%;height:26px;clip-path:polygon(0 0,100% 0,50% 100%);background:#D62828}
+.flags span:nth-child(2n){background:#0B3D91}
+body.quito .logo .t2{background:#D62828;box-shadow:0 4px 0 #0B3D91}
+body.quito .logo .t1{text-shadow:0 5px 0 #D62828,0 9px 0 rgba(0,0,0,.18)}
 .qscarf{display:none}body.quito .qscarf{display:inline}
+body.quito [fill="#FF5C8D"]{fill:#0B3D91}
+body.quito .s{background:#D62828!important;opacity:.6}body.quito .s:nth-of-type(2n){background:#fff!important}
 .edrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 .wbtn{height:44px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-size:15px;font-weight:600}
 .qbtn{margin-top:10px;height:50px;padding:0 22px;border-radius:999px;background:#D62828;color:#fff;font-size:18px;font-weight:700;box-shadow:0 5px 0 #8E1717}
@@ -545,7 +548,21 @@ function noise(t,dur,gain,type,freq,dest){
 }
 function kick(t){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+0.12);
   o.connect(g);g.connect(mGain);g.gain.setValueAtTime(0.9,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.18);o.start(t);o.stop(t+0.2);}
+const PQ_MEL=[76,null,76,74,72,null,71,72, 74,null,72,71,69,null,null,null, 77,null,77,76,74,null,72,74, 76,null,74,72,71,null,68,null,
+              69,72,76,null,76,74,72,76, 77,null,76,74,72,null,74,null, 76,74,72,71,68,null,71,null, 69,null,64,null,69,null,null,null];
+const PQ_CH=[[57,60,64],[57,60,64],[57,62,65],[56,59,64],[57,60,64],[57,60,65],[56,59,64],[57,60,64]];
+const PQ_BS=[[45,40],[45,40],[38,45],[40,47],[45,40],[41,48],[40,47],[45,40]];
+const PQ_BPM=132,PQ_EI=60/PQ_BPM/2;
+function beatQ(s,t){
+  const bar=Math.floor(s/8),pos=s%8,E=PQ_EI;
+  if(pos%2===0){kick(t);tone(t,PQ_BS[bar][(pos/2)%2],E*1.5,"triangle",0.55,mGain);}
+  else{PQ_CH[bar].forEach(m=>tone(t,m,E*0.55,"square",0.05,mGain,2000));noise(t,0.05,0.22,"highpass",5000,mGain);}
+  if(bar===7&&pos>=4)noise(t+E*0.5,0.06,0.3,"highpass",1800,mGain);
+  const n=PQ_MEL[s];
+  if(n){const d=PQ_MEL[s+1]===null?E*1.7:E*0.85;tone(t,n,d,"sawtooth",0.07,mGain,2600);tone(t,n-12,d,"square",0.035,mGain,1400);}
+}
 function beat(s,t){
+  if(QUITO)return beatQ(s,t);
   const bar=Math.floor(s/8),pos=s%8,c=bar%4;
   if(pos%2)t+=EI*0.12;
   if(pos===0||pos===4)kick(t);
@@ -559,7 +576,7 @@ function beat(s,t){
 function startMusic(){
   if(!AC||seqIv)return;
   step=0;nextT=AC.currentTime+0.1;
-  seqIv=setInterval(()=>{while(nextT<AC.currentTime+0.15){beat(step,nextT);nextT+=EI;step=(step+1)%64;}},25);
+  seqIv=setInterval(()=>{while(nextT<AC.currentTime+0.15){beat(step,nextT);nextT+=QUITO?PQ_EI:EI;step=(step+1)%64;}},25);
 }
 function whoosh(dur){
   if(!AC)return;const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
@@ -795,7 +812,7 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];}return a;};
 const TD=["#22806E","#B04470"];
 var Q=null;let tmr=0,tEnd=0,tDur=1;
-const QSCARF0='<g class="qscarf"><path d="M232 224 H448 V252 H232 Z" fill="#D62828"/><path d="M236 233 H444" stroke="#fff" stroke-width="5" stroke-dasharray="16 10"/><path d="M262 248 L248 322 L284 322 L288 248 Z" fill="#D62828"/><path d="M250 308 H284" stroke="#fff" stroke-width="5"/></g>';
+const QSCARF0='<g class="qscarf"><path d="M232 224 H448 V252 H232 Z" fill="#D62828"/><path d="M236 233 H444" stroke="#0B3D91" stroke-width="6" stroke-dasharray="16 10"/><path d="M262 248 L248 322 L284 322 L288 248 Z" fill="#D62828"/><path d="M250 308 H284" stroke="#0B3D91" stroke-width="6"/></g>';
 $("qtChar").innerHTML=charSVG("qt",Object.assign({hat:"#FF5C8D"},TITO_C),false,true)+QSCARF0+'<g fill="#FF5C8D"><path d="M340 266 L310 252 V280 Z"/><path d="M340 266 L370 252 V280 Z"/><circle cx="340" cy="266" r="7"/></g>';
 let tCb=null,tLeft=0;
 function startTimer(sec,cb){
@@ -1395,7 +1412,7 @@ function endWhack(){
 }
 for(let k=0;k<9;k++)$("h"+k).addEventListener("pointerdown",e=>{e.preventDefault();whackHit(k);});
 document.addEventListener("keydown",e=>{if(!W||!W.running)return;const m="789456123".indexOf(e.key);if(m>=0)whackHit(m);});
-const QSCARF='<g class="qscarf"><path d="M232 224 H448 V252 H232 Z" fill="#D62828"/><path d="M236 233 H444" stroke="#fff" stroke-width="5" stroke-dasharray="16 10"/><path d="M262 248 L248 322 L284 322 L288 248 Z" fill="#D62828"/><path d="M250 308 H284" stroke="#fff" stroke-width="5"/></g>';
+const QSCARF='<g class="qscarf"><path d="M232 224 H448 V252 H232 Z" fill="#D62828"/><path d="M236 233 H444" stroke="#0B3D91" stroke-width="6" stroke-dasharray="16 10"/><path d="M262 248 L248 322 L284 322 L288 248 Z" fill="#D62828"/><path d="M250 308 H284" stroke="#0B3D91" stroke-width="6"/></g>';
 const QBANK=[
   ["¿Qué fecha se celebra como la fundación española de Quito?","6 de diciembre","10 de agosto","24 de mayo","28 de agosto"],
   ["¿Quién llegó a la actual Quito para fundar la villa el 6 de diciembre de 1534?","Sebastián de Benalcázar","Francisco de Orellana","Francisco Pizarro","Pedro de Alvarado"],
@@ -1457,8 +1474,7 @@ const QIDLE=[
   [["Prueben el chullómetro,",1.1,1,"look"],["a ver quién es el más quiteño.",1,1,"sus"]],
   [["Ya mismo empieza la fiesta.",1.1,1],["Bueno, ya mismo quiteño.",0.8,0.9,"sus"],["O sea, quién sabe cuándo.",0.7,0.85,"sad"]]
 ];
-const MELQ=[69,null,72,76,74,72,71,72, 69,null,64,null,69,71,72,null, 74,null,77,76,74,72,71,74, 72,null,71,69,68,null,null,null,
-            69,null,72,76,74,72,71,72, 76,null,77,76,74,null,72,null, 71,72,74,76,74,72,71,68, 69,null,null,null,64,null,69,null];
+const MELQ=[];
 const CHQ2=[[57,60,64],[62,65,69],[52,56,59],[57,60,64]],BSQ=[[33,40],[38,45],[40,47],[33,40]];
 const NARANJILLA={rind:"#F28C1E",flesh:"#86C84A",seed:"#2E4A1A",s:0.9,core:"#C2E68A"};
 const ED0={BANK,NBANK,GWORDS,FBANK,IDLE,GREET,fruit:FRUITS[3]};
@@ -1513,7 +1529,7 @@ $("edBtn").onclick=()=>{if(played)return;setEdition(!QUITO);sting([72,79],0.08,0
 $("startQ").onclick=()=>{setEdition(true);$("start").click();};
 try{if(location.hash==="#quito")setEdition(true);}catch(e){}
 function confetti(){
-  const cs=["#FFD23F","#FF5C8D","#7CF2D8","#fff","#8B6CF0"];
+  const cs=QUITO?["#D62828","#0B3D91","#D62828","#4FB3EC","#fff"]:["#FFD23F","#FF5C8D","#7CF2D8","#fff","#8B6CF0"];
   for(let k=0;k<48;k++){const d=document.createElement("div");d.className="conf";d.style.left=Math.random()*100+"vw";d.style.background=cs[k%cs.length];
     d.style.animationDuration=(2+Math.random()*2)+"s";d.style.animationDelay=Math.random()*0.8+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),5000);}
 }
