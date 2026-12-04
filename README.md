@@ -14,6 +14,10 @@ Modo **1 jugador** o **2 equipos** en un solo teléfono. El torneo recorre 5 isl
 4. **Caras y gestos** (equipos): 60 segundos para adivinar mímicas. En solitario, **Topa topos**: 30 segundos para golpear muñecos.
 5. **100 IAs dicen**: adivina las respuestas más populares del tablero.
 
+## Edición Fiestas de Quito
+
+Desde la portada, el botón **Edición Fiestas de Quito** (o el enlace directo https://pattodiablo.github.io/trivia-entretenida/#quito) cambia todo a modo fiestas: colores y banderines, Tito con bufanda, música con aire de pasacalle, preguntas y palabras quiteñas en las 5 islas, y el **Chullómetro**, un medidor de quiteñidad con 10 preguntas de sí o no.
+
 ## Técnico
 
 - Un solo archivo `index.html`, sin dependencias ni compilación (solo la fuente Fredoka de Google Fonts).

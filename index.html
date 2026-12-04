@@ -53,7 +53,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 <main class="app">
 <div class="top"><button class="chip hide" id="quit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Terminar</span></button><button class="chip" id="music" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span id="musicTxt">Música</span></button><button class="chip" id="mute" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span id="muteTxt">Sonido</span></button></div>
 <div class="view" id="vShow">
-<h1 class="logo"><span class="t1">Trivia</span><span class="t2">entretenida</span></h1>
+<h1 class="logo"><span class="t1">Trivia</span><span class="t2" id="t2">entretenida</span></h1>
 
 <style>
 .bwrap{height:clamp(86px,13vh,112px);width:min(100%,520px);display:flex;align-items:flex-end;justify-content:center;margin-top:10px}
@@ -73,6 +73,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 <path d="M330 238 Q372 214 414 238 Z" fill="#F07A8E"/>
 <circle cx="292" cy="318" r="30" fill="#B9581C"/><circle cx="388" cy="318" r="30" fill="#B9581C"/>
 <path d="M236 236 H444 V286 Q444 312 418 312 H262 Q236 312 236 286 Z" fill="#D96F28"/>
+<g class="qscarf"><path d="M232 224 H448 V252 H232 Z" fill="#D62828"/><path d="M236 233 H444" stroke="#fff" stroke-width="5" stroke-dasharray="16 10"/><path d="M262 248 L248 322 L284 322 L288 248 Z" fill="#D62828"/><path d="M250 308 H284" stroke="#fff" stroke-width="5"/></g>
 <g id="bow" fill="#FF5C8D"><path d="M340 266 L310 252 V280 Z"/><path d="M340 266 L370 252 V280 Z"/><circle cx="340" cy="266" r="7"/></g>
 <g id="head">
 <rect x="337" y="10" width="6" height="26" rx="3" fill="#0B1F63"/>
@@ -109,6 +110,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 </style>
 <div class="ctrl" id="cPlay">
 <button class="play" id="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>Jugar</button>
+<div class="edrow"><button class="wbtn hide" id="chullBtn">Medir el chullómetro</button><button class="wbtn" id="edBtn">Edición Fiestas de Quito</button></div>
 </div>
 <div class="ctrl hide" id="cMode" style="flex-direction:row;flex-wrap:wrap;gap:12px">
 <button class="mode" id="m1"><svg viewBox="0 0 24 24" fill="none" stroke="#EF8A3C" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>1 jugador</button>
@@ -323,6 +325,46 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 <div class="holes" id="holes"></div>
 <div class="wcd" id="wcd"></div>
 </div>
+<style>
+body.quito{background:linear-gradient(170deg,#0D3B8C 0%,#1B76C8 55%,#3FA9E8 100%)}
+.flags{position:fixed;top:0;left:0;right:0;height:30px;display:none;justify-content:space-between;pointer-events:none;border-top:3px solid rgba(255,255,255,.7);padding:0 2px}
+body.quito .flags{display:flex}
+.flags span{width:4.6%;height:24px;clip-path:polygon(0 0,100% 0,50% 100%);background:#D62828}
+.flags span:nth-child(3n+2){background:#fff}.flags span:nth-child(3n){background:#FFD23F}
+body.quito .logo .t2{background:#D62828;box-shadow:0 4px 0 #8E1717}
+.qscarf{display:none}body.quito .qscarf{display:inline}
+.edrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.wbtn{height:44px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-size:15px;font-weight:600}
+.qbtn{margin-top:10px;height:50px;padding:0 22px;border-radius:999px;background:#D62828;color:#fff;font-size:18px;font-weight:700;box-shadow:0 5px 0 #8E1717}
+#vChull{overflow-y:auto}
+.hcard{width:min(100%,520px);background:#fff;color:var(--ink);border-radius:24px;padding:22px 20px;margin:14px 0;text-align:center;box-shadow:0 7px 0 rgba(11,31,99,.35)}
+.hcard h2{margin:0 0 4px;font-size:clamp(26px,7vw,34px);color:#D62828}
+.hq{font-size:clamp(21px,5.6vw,28px);font-weight:600;line-height:1.2;min-height:3.6em;display:flex;align-items:center;justify-content:center;text-wrap:balance}
+.hq.popw{animation:popin .35s cubic-bezier(.3,1.7,.5,1)}
+.hbtns{width:min(100%,520px);display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hbtns button{min-height:80px;border-radius:24px;font-size:26px;font-weight:700;color:#fff}
+#hyes{background:#21B38A;box-shadow:0 7px 0 #0F6E56}#hno{background:#E86C9A;box-shadow:0 7px 0 #B04470}
+.hbtns button:active{transform:translateY(5px);box-shadow:none}
+.hres{width:min(100%,520px);display:flex;flex-direction:column;align-items:center;gap:6px}
+.hres svg{width:min(100%,340px)}
+.hpct{font-size:44px;font-weight:700;line-height:1}
+.hverd{font-size:clamp(20px,5.4vw,26px);font-weight:700;text-align:center;color:#FFD23F;text-shadow:0 3px 0 #0B1F63;text-wrap:balance;min-height:1.3em}
+</style>
+<div class="flags" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<div class="view hide" id="vChull">
+<div class="rhead"><svg class="mini" viewBox="220 -10 240 370" aria-hidden="true"><g id="htChar"></g></svg><div class="bubble2 b3" id="bubble9" aria-live="polite"></div></div>
+<div id="hask" style="width:100%;display:flex;flex-direction:column;align-items:center">
+<div class="hcard"><h2>Chullómetro</h2><p class="kick" id="hnum" style="margin:0 0 8px!important">Pregunta 1 de 10</p><div class="hq" id="hq"></div></div>
+<div class="hbtns"><button id="hyes">¡Sí!</button><button id="hno">No</button></div>
+</div>
+<div class="hres hide" id="hres">
+<div class="hcard" style="padding:16px 16px 12px"><h2>Chullómetro</h2>
+<svg id="gauge" viewBox="0 0 300 170" role="img" aria-label="Medidor de quiteñidad"><text x="20" y="168" font-size="13" fill="#7A86B0" font-weight="600">0%</text><text x="280" y="168" font-size="13" fill="#7A86B0" font-weight="600" text-anchor="end">100%</text><g id="needle" transform="rotate(-90 150 150)"><path d="M146 150 L150 48 L154 150 Z" fill="#13204F"/></g><circle cx="150" cy="150" r="12" fill="#13204F"/></svg>
+<div class="hpct" id="hpct">0%</div></div>
+<div class="hverd" id="hverd"></div>
+<div class="edrow"><button class="big" id="hagain">Medir a otro</button><button class="wbtn" id="hback" style="height:56px">Volver</button></div>
+</div>
+</div>
 </main>
 
 <style>
@@ -334,7 +376,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 .big{height:56px;padding:0 28px;border-radius:999px;background:var(--y);color:var(--yd);font-size:21px;font-weight:700;box-shadow:0 5px 0 #C79A00}
 .ghost{margin-top:12px;height:44px;padding:0 18px;border-radius:999px;background:#EEF1FB;color:var(--ink);font-size:16px}
 </style>
-<div class="ov" id="splash"><div class="card"><h2>¡Se enciende el show!</h2><p>Sube el volumen: el presentador habla con la voz de tu navegador.</p><button class="big" id="start">Toca para empezar</button></div></div>
+<div class="ov" id="splash"><div class="card"><h2>¡Se enciende el show!</h2><p>Sube el volumen: el presentador habla con la voz de tu navegador.</p><button class="big" id="start">Toca para empezar</button><br><button class="qbtn" id="startQ">Edición Fiestas de Quito</button></div></div>
 <style>
 .ricon{width:72px;height:72px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#fff;border:4px solid #fff;box-shadow:0 0 0 3px var(--c),0 5px 0 rgba(11,31,99,.25);background:var(--c)}
 .kick{margin:0 0 2px!important;font-size:14px!important;font-weight:600;color:#7A86B0!important}
@@ -350,7 +392,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 const $=id=>document.getElementById(id);
 const S=window.speechSynthesis||null;
 
-const GREET=[["¡Bienvenidos",1.35,1.1,"wow"],["a tu trivia entretenida!",1.05,1],["Soy Tito, su presentador favorito.",1,1],["Bueno, el único.",0.7,0.85,"sus"]];
+let GREET=[["¡Bienvenidos",1.35,1.1,"wow"],["a tu trivia entretenida!",1.05,1],["Soy Tito, su presentador favorito.",1,1],["Bueno, el único.",0.7,0.85,"sus"]];
 const PLAYED=[["¡Por fin!",1.6,1.15,"wow"],["Pensé que me iba a jubilar aquí.",0.9,0.95,"sus"],["¿Cuántos juegan?",1.2,1,"look"],["¿Solito o en equipos?",1.1,1]];
 const MODE_IDLE=[
 [["Tranquilo,",1,0.9],["no hay respuesta incorrecta.",1.1,1],["Todavía.",0.6,0.8,"sus"]],
@@ -366,7 +408,7 @@ const TEAMS_IDLE=[
 [["Les sugiero Los Sabelotodo.",1.2,1.05],["Bueno, no. Mejor algo más realista.",0.8,0.9,"sus"]]
 ];
 const READY=(a,b)=>[["¡Atención!",1.5,1.1,"wow"],[a,1.2,1],["contra",0.8,0.9,"sus"],[b+".",1.2,1],["Que gane el mejor.",1.1,1],["O el que tenga más suerte.",0.7,0.85,"sus"]];
-const IDLE=[
+let IDLE=[
 [["Ese botón de jugar no se va a presionar solo.",1,1,"look"],["Lo intenté.",0.7,0.85,"sad"]],
 [["¿Sigues ahí?",1.3,1,"wow"],["Te veo pensativo.",1,1],["O dormido.",0.7,0.85,"sus"]],
 [["Dato curioso:",1.2,1],["el pulpo tiene tres corazones.",1,1,"wow"],["Yo tengo uno, y me lo estás rompiendo.",0.8,0.9,"sad"]],
@@ -398,8 +440,8 @@ function refreshVoice(){
 }
 if(S){refreshVoice();S.onvoiceschanged=refreshVoice;let n=0;const iv=setInterval(()=>{refreshVoice();if(voice||++n>10)clearInterval(iv);},300);}else refreshVoice();
 
-function showBubble(t){clearTimeout(bubbleTimer);["bubble","bubble2","bubble3","bubble4","bubble5","bubble6","bubble7","bubble8"].forEach(id=>{const b=$(id);b.textContent=t;b.classList.add("on");});}
-function hideBubble(ms){clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>{["bubble","bubble2","bubble3","bubble4","bubble5","bubble6","bubble7","bubble8"].forEach(id=>$(id).classList.remove("on"));},ms);}
+function showBubble(t){clearTimeout(bubbleTimer);["bubble","bubble2","bubble3","bubble4","bubble5","bubble6","bubble7","bubble8","bubble9"].forEach(id=>{const b=$(id);b.textContent=t;b.classList.add("on");});}
+function hideBubble(ms){clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>{["bubble","bubble2","bubble3","bubble4","bubble5","bubble6","bubble7","bubble8","bubble9"].forEach(id=>$(id).classList.remove("on"));},ms);}
 function stopSpeech(){token++;talking=false;expr="";try{S&&S.cancel();}catch(e){}}
 
 function say(line,done,nb){
@@ -472,9 +514,10 @@ function beat(s,t){
   if(pos===0||pos===4)kick(t);
   if(pos===2||pos===6)noise(t,0.14,0.35,"highpass",1500,mGain);
   noise(t,0.04,pos%2?0.12:0.06,"highpass",7000,mGain);
-  if(pos%2===0)tone(t,BS[c][pos%4?1:0],EI*1.6,"triangle",0.5,mGain);
-  if(pos===3||pos===7)CH[c].forEach(m=>tone(t,m,EI*0.7,"square",0.045,mGain,1800));
-  const n=MEL[s];if(n)tone(t,n,EI*0.9,"square",0.08,mGain,3200);
+  const BSx=QUITO?BSQ:BS,CHx=QUITO?CHQ2:CH,MELx=QUITO?MELQ:MEL;
+  if(pos%2===0)tone(t,BSx[c][pos%4?1:0],EI*1.6,"triangle",0.5,mGain);
+  if(pos===3||pos===7)CHx[c].forEach(m=>tone(t,m,EI*0.7,"square",0.045,mGain,1800));
+  const n=MELx[s];if(n)tone(t,n,EI*0.9,"square",0.08,mGain,3200);
 }
 function startMusic(){
   if(!AC||seqIv)return;
@@ -642,10 +685,10 @@ function startTournament(mode,names){
   T={mode,at:-1,done:0,reach:0,players:names.map((n,i)=>({name:n,c:cols[i],pts:0,shown:0}))};
   const offs=mode==="solo"?[[42,-14]]:[[-62,-12],[62,-20]];
   flyers=[{id:"fl_t",p:"ft",s:0.3,ox:-6,oy:-78,isle:0,to:0,from:0,t0:0,dur:1,prop:0}].concat(T.players.map((p,i)=>({id:"fl"+i,p:"k"+i,s:0.2,ox:offs[i][0],oy:offs[i][1],isle:0,to:0,from:0,t0:0,dur:1,prop:i})));
-  $("flyers").innerHTML=`<g id="fl_t">${charSVG("ft",Object.assign({hat:"#FF5C8D"},TITO_C),false,true)}<g fill="#FF5C8D"><path d="M340 266 L310 252 V280 Z"/><path d="M340 266 L370 252 V280 Z"/><circle cx="340" cy="266" r="7"/></g></g>`+
+  $("flyers").innerHTML=`<g id="fl_t">${charSVG("ft",Object.assign({hat:"#FF5C8D"},TITO_C),false,true)}${QSCARF0}<g fill="#FF5C8D"><path d="M340 266 L310 252 V280 Z"/><path d="M340 266 L370 252 V280 Z"/><circle cx="340" cy="266" r="7"/></g></g>`+
     T.players.map((p,i)=>`<g id="fl${i}">${charSVG("k"+i,p.c,false,true)}<path id="cr${i}" d="M290 -10 L290 -60 L315 -35 L340 -70 L365 -35 L390 -60 L390 -10 Z" fill="#FFD23F" stroke="#C79A00" stroke-width="8" style="display:none"/></g>`).join("");
   camInit=false;renderStations();renderScore();
-  const intro=[["¡Súbanse al cielo!",1.3,1.05,"wow"],["Cinco islas, cinco juegos.",1.1,1],mode==="solo"?["Y una medalla esperándote.",0.9,0.9,"look"]:["Y un solo ganador.",0.9,0.9,"sus"]];
+  const intro=[QUITO?["¡Súbanse a la chiva voladora!",1.3,1.05,"wow"]:["¡Súbanse al cielo!",1.3,1.05,"wow"],QUITO?["Cinco islas de pura fiesta quiteña.",1.1,1]:["Cinco islas, cinco juegos.",1.1,1],mode==="solo"?["Y una medalla esperándote.",0.9,0.9,"look"]:["Y un solo ganador.",0.9,0.9,"sus"]];
   say(intro,()=>flyTo(1,()=>arrive(0)));
 }
 function arrive(i){
@@ -680,7 +723,7 @@ function afterRound(i){
     else flyTo(6,finale);
   });
 }
-const BANK=[
+let BANK=[
   ["¿Cuál es el planeta más grande del sistema solar?","Júpiter","Saturno","Neptuno","La Tierra"],
   ["¿Cuántas patas tiene una araña?","8","6","10","12"],
   ["¿En qué país están las pirámides de Guiza?","Egipto","México","Perú","Grecia"],
@@ -715,7 +758,8 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];}return a;};
 const TD=["#22806E","#B04470"];
 var Q=null;let tmr=0,tEnd=0,tDur=1;
-$("qtChar").innerHTML=charSVG("qt",Object.assign({hat:"#FF5C8D"},TITO_C),false,true)+'<g fill="#FF5C8D"><path d="M340 266 L310 252 V280 Z"/><path d="M340 266 L370 252 V280 Z"/><circle cx="340" cy="266" r="7"/></g>';
+const QSCARF0='<g class="qscarf"><path d="M232 224 H448 V252 H232 Z" fill="#D62828"/><path d="M236 233 H444" stroke="#fff" stroke-width="5" stroke-dasharray="16 10"/><path d="M262 248 L248 322 L284 322 L288 248 Z" fill="#D62828"/><path d="M250 308 H284" stroke="#fff" stroke-width="5"/></g>';
+$("qtChar").innerHTML=charSVG("qt",Object.assign({hat:"#FF5C8D"},TITO_C),false,true)+QSCARF0+'<g fill="#FF5C8D"><path d="M340 266 L310 252 V280 Z"/><path d="M340 266 L370 252 V280 Z"/><circle cx="340" cy="266" r="7"/></g>';
 let tCb=null,tLeft=0;
 function startTimer(sec,cb){
   stopTimer();tDur=sec*1000;tEnd=performance.now()+tDur;tCb=cb;runTimer();
@@ -955,7 +999,7 @@ function finishCut(){
   say(line,()=>card({icon:"½",c:ROUNDS[1].c,kick:"Ronda 2 terminada",title,text:pl.map((p,t)=>p.name+": +"+sc[t]).join(" · "),btn:"Volver al mapa",fn:()=>{
     inCut=false;C=null;$("vCut").classList.add("hide");$("vMap").classList.remove("hide");afterRound(i);}}));
 }
-const NBANK=[
+let NBANK=[
   {q:"¿Cuántos huesos tiene el cuerpo humano adulto?",a:206,u:"huesos",tol:100},
   {q:"¿En qué año llegó el ser humano a la Luna por primera vez?",a:1969,u:"",tol:30,year:1},
   {q:"¿Cuántos países hay en Sudamérica?",a:12,u:"países",tol:6},
@@ -1070,7 +1114,7 @@ document.addEventListener("keydown",e=>{
   if(!N||!inNum||!$("rov").classList.contains("off"))return;
   if(/^[0-9]$/.test(e.key))numKey(e.key);else if(e.key==="Backspace")numKey("del");else if(e.key==="Enter"){if(N.phase==="entry")numKey("ok");else if(!$("nnext").classList.contains("hide"))$("nnext").click();}
 });
-const GWORDS=[
+let GWORDS=[
   ["Animal","Mono"],["Animal","Elefante"],["Animal","Pingüino"],["Animal","Canguro"],["Animal","Serpiente"],["Animal","Gallina"],["Animal","Pulpo"],["Animal","Jirafa"],["Animal","Cangrejo"],["Animal","Mariposa"],
   ["Acción","Nadar"],["Acción","Cocinar"],["Acción","Bailar salsa"],["Acción","Lavarse los dientes"],["Acción","Manejar un carro"],["Acción","Pescar"],["Acción","Tocar guitarra"],["Acción","Dormir"],["Acción","Tomarse una selfie"],["Acción","Cambiar un pañal"],
   ["Profesión","Bombero"],["Profesión","Doctor"],["Profesión","Payaso"],["Profesión","Chef"],["Profesión","Mago"],["Profesión","Astronauta"],["Profesión","Peluquero"],["Profesión","Fotógrafo"],["Profesión","Pirata"],["Profesión","Director de orquesta"],
@@ -1145,7 +1189,7 @@ function finishGes(){
 }
 $("gok").onclick=()=>gesAnswer(true);$("gpass").onclick=()=>gesAnswer(false);
 document.addEventListener("keydown",e=>{if(!G||!G.running)return;if(e.key==="Enter"||e.key==="ArrowRight")gesAnswer(true);else if(e.key==="ArrowLeft"||e.key.toLowerCase()==="p")gesAnswer(false);});
-const FBANK=[
+let FBANK=[
   {q:"Algo que la gente le pide a una IA",a:[["Hacer la tarea",34,["tarea","deberes","hacer la tarea","hacer los deberes","ensayo","trabajo","trabajos"]],["Escribir un correo",22,["correo","email","mail","mensaje","carta","escribir correo"]],["Recetas de cocina",16,["receta","cocinar","comida","cocina"]],["Contar un chiste",12,["chiste","broma","contar chiste"]],["Consejos de amor",9,["amor","consejo de amor","pareja","novia","novio","ligar"]]]},
   {q:"Algo que no puede faltar en una fiesta",a:[["Música",30,["musica","cancion","dj","parlante"]],["Baile",24,["bailar","baile","bailoteo"]],["Comida",18,["comida","bocaditos","picadas","empanada","hornado"]],["Torta",12,["torta","pastel","ponque","cake","keik"]],["Familia",8,["familia","tio","primo","abuelo","parientes"]]]},
   {q:"Algo que haces cuando se va el internet",a:[["Leer",28,["leer","libro","lectura"]],["Dormir",22,["dormir","siesta","descansar"]],["Ver televisión",17,["television","tele","tv","ver tele","ver television"]],["Salir a caminar",13,["caminar","salir","pasear","salir a caminar"]],["Reiniciar el router",11,["router","modem","reiniciar","wifi","reiniciar router"]]]},
@@ -1277,7 +1321,7 @@ function startWhack(i){
 function popMole(k,now,el){
   const h=W.holes[k],r=Math.random(),type=r<0.12?"gold":r<0.26?"tito":"mole";
   const c=type==="gold"?GOLD_C:type==="tito"?TITO_C:MOLE_C[Math.floor(Math.random()*MOLE_C.length)];
-  $("mo"+k).innerHTML=`<svg viewBox="226 36 228 286" aria-hidden="true">${charSVG("mm"+k,c,false,false)}${type==="tito"?'<g fill="#FF5C8D"><path d="M340 266 L310 252 V280 Z"/><path d="M340 266 L370 252 V280 Z"/><circle cx="340" cy="266" r="7"/></g>':""}${type==="gold"?'<path d="M290 60 L290 20 L315 40 L340 8 L365 40 L390 20 L390 60 Z" fill="#fff" stroke="#E0A800" stroke-width="8"/>':""}</svg>`;
+  $("mo"+k).innerHTML=`<svg viewBox="226 36 228 286" aria-hidden="true">${charSVG("mm"+k,c,false,false)}${type==="tito"?QSCARF0+'<g fill="#FF5C8D"><path d="M340 266 L310 252 V280 Z"/><path d="M340 266 L370 252 V280 Z"/><circle cx="340" cy="266" r="7"/></g>':""}${type==="gold"?'<path d="M290 60 L290 20 L315 40 L340 8 L365 40 L390 20 L390 60 Z" fill="#fff" stroke="#E0A800" stroke-width="8"/>':""}</svg>`;
   const stay=Math.max(650,1300-el*22)+Math.random()*250;
   Object.assign(h,{up:true,type,t:now+stay,hit:false});
   const b=$("h"+k);b.classList.remove("hit");b.classList.add("up");
@@ -1314,6 +1358,123 @@ function endWhack(){
 }
 for(let k=0;k<9;k++)$("h"+k).addEventListener("pointerdown",e=>{e.preventDefault();whackHit(k);});
 document.addEventListener("keydown",e=>{if(!W||!W.running)return;const m="789456123".indexOf(e.key);if(m>=0)whackHit(m);});
+const QSCARF='<g class="qscarf"><path d="M232 224 H448 V252 H232 Z" fill="#D62828"/><path d="M236 233 H444" stroke="#fff" stroke-width="5" stroke-dasharray="16 10"/><path d="M262 248 L248 322 L284 322 L288 248 Z" fill="#D62828"/><path d="M250 308 H284" stroke="#fff" stroke-width="5"/></g>';
+const QBANK=[
+  ["¿Qué fecha se celebra como la fundación española de Quito?","6 de diciembre","10 de agosto","24 de mayo","28 de agosto"],
+  ["¿Quién llegó a la actual Quito para fundar la villa el 6 de diciembre de 1534?","Sebastián de Benalcázar","Francisco de Orellana","Francisco Pizarro","Pedro de Alvarado"],
+  ["¿Qué bebida caliente no puede faltar en las Fiestas de Quito?","Canelazo","Colada morada","Chicha morada","Horchata"],
+  ["En las fiestas, ¿qué es una chiva?","Un bus abierto con banda que recorre la ciudad","Un baile típico","Un dulce de maíz","Un juego de cartas"],
+  ["¿Cuál es el juego de cartas típico de las fiestas?","Cuarenta","Póker","Burro","Rummy"],
+  ["¿Qué pasacalle es el himno no oficial de Quito?","El Chulla Quiteño","Chola cuencana","Ambato tierra de flores","Guayaquileño madera de guerrero"],
+  ["¿Quién compuso la música del Chulla Quiteño?","Alfredo Carpio","Julio Jaramillo","Carlos Rubira Infante","Gonzalo Benítez"],
+  ["En su origen quichua, ¿qué significa «chulla»?","Solo, impar o único","Elegante","Fiesta","Frío"],
+  ["¿De qué material está hecha la Virgen del Panecillo?","Aluminio","Bronce","Mármol","Concreto"],
+  ["¿Con qué ciudad compartió Quito el título de primer Patrimonio Cultural de la Humanidad?","Cracovia","Roma","Cusco","Cartagena"],
+  ["¿Qué carrera tradicional se corre en las fiestas por las calles empinadas?","Coches de madera","Ensacados","Burros","Patinetas"],
+  ["¿Qué dice un quiteño cuando hace mucho frío?","¡Achachay!","¡Arrarray!","¡Atatay!","¡Ayayay!"],
+  ["¿Qué dice un quiteño cuando algo quema?","¡Arrarray!","¡Achachay!","¡Atatay!","¡Uyuyuy!"],
+  ["¿En qué año se eligió a la primera Reina de Quito?","1946","1934","1959","1978"],
+  ["¿Qué concurso de humor es tradicional en las fiestas?","Contar cachos","Contar ovejas","Contar estrellas","Contar monedas"],
+  ["¿En las faldas de qué volcán está el TelefériQo?","Pichincha","Cotopaxi","Cayambe","Antisana"],
+  ["¿Quién talló la pequeña Virgen de Quito en la que se basa la del Panecillo?","Bernardo de Legarda","Caspicara","Miguel de Santiago","Oswaldo Guayasamín"],
+  ["¿Qué otro nombre tiene la Plaza de la Independencia?","Plaza Grande","Plaza de San Francisco","Plaza del Teatro","Plaza Foch"]
+];
+const QNBANK=[
+  {q:"¿En qué año fue la fundación española de Quito?",a:1534,u:"",tol:30,year:1},
+  {q:"¿En qué año fue declarada Quito Patrimonio Cultural de la Humanidad?",a:1978,u:"",tol:25,year:1},
+  {q:"¿Cuántas piezas de aluminio forman la Virgen del Panecillo?",a:7400,u:"piezas",tol:4000},
+  {q:"¿Cuántos metros mide la Virgen del Panecillo, incluida su base?",a:45,u:"metros",tol:25},
+  {q:"¿En qué año se inauguró la Virgen del Panecillo?",a:1976,u:"",tol:25,year:1},
+  {q:"¿Cuántos años de fundación cumple Quito este 6 de diciembre de 2026?",a:492,u:"años",tol:60},
+  {q:"¿En qué año apareció el pasacalle Chulla Quiteño?",a:1946,u:"",tol:25,year:1},
+  {q:"¿A cuántos metros sobre el nivel del mar está Quito, aproximadamente?",a:2850,u:"metros",tol:1400},
+  {q:"¿En qué año talló Bernardo de Legarda la Virgen de Quito original?",a:1734,u:"",tol:40,year:1},
+  {q:"¿Cuántos centímetros mide la Virgen de Legarda original, aproximadamente?",a:30,u:"cm",tol:20},
+  {q:"¿Con cuántas cartas se juega al cuarenta?",a:40,u:"cartas",tol:20}
+];
+const QGWORDS=[
+  ["Fiestas","Bailar en la chiva"],["Fiestas","Tomar canelazo"],["Fiestas","Jugar cuarenta"],["Fiestas","Carrera de coches de madera"],["Fiestas","La Reina de Quito"],["Fiestas","Banda de pueblo"],["Fiestas","Contar cachos"],["Fiestas","El desfile"],["Fiestas","Gritar ¡Viva Quito!"],["Fiestas","Bailar pasacalle"],
+  ["Quito","El Panecillo"],["Quito","El TelefériQo"],["Quito","La Mitad del Mundo"],["Quito","Subirse al trole"],["Quito","El Metro de Quito"],["Quito","El volcán Pichincha"],["Quito","La Plaza Grande"],["Quito","La Ronda"],["Quito","El chulla quiteño"],["Quito","Ir al estadio"],
+  ["Comida","Empanada de viento"],["Comida","Hornado"],["Comida","Helado de paila"],["Comida","Canguil"],["Comida","Choclo con queso"],["Comida","Locro de papa"],["Comida","Fritada"],["Comida","Tostado"],
+  ["Frase","¡Achachay!"],["Frase","¡Arrarray!"],["Frase","¡Atatay!"],["Frase","¡Sí ve!"],["Frase","Ya mismo"],
+  ["Acción","Ponerse la bufanda"],["Acción","Correr detrás del bus"],["Acción","Esperar el trole bajo la lluvia"],["Acción","Dar una serenata"],["Acción","Abrigarse en la mañana y sudar al mediodía"],["Acción","Subir una calle empinada"],["Acción","Hacer fila en el banco"]
+];
+const QFBANK=[
+  {q:"Algo que no puede faltar en las Fiestas de Quito",a:[["Canelazo",32,["canelazo","canelaso","canela"]],["Chiva",24,["chiva","bus de fiesta"]],["Cuarenta",15,["cuarenta","40","cartas","naipe"]],["Orquesta",12,["orquesta","musica","banda","baile"]],["Coches de madera",8,["coche","coches de madera","carrera de coches"]]]},
+  {q:"Una palabra muy quiteña",a:[["Achachay",30,["achachay","achachai"]],["Chulla",22,["chulla","chullita"]],["Arrarray",16,["arrarray","arrarrai"]],["Guambra",12,["guambra","guambrito","guagua"]],["Sí ve",9,["si ve","sive","si vez"]]]},
+  {q:"Algo que haces en una chiva",a:[["Bailar",35,["bailar","baile"]],["Cantar",22,["cantar","cancion"]],["Tomar canelazo",16,["tomar","canelazo","beber","chupar"]],["Gritar ¡Viva Quito!",12,["gritar","viva quito","grito"]],["Agarrarte fuerte",8,["agarrarse","agarrar","sostenerse","cogerse"]]]},
+  {q:"Una comida típica de Quito",a:[["Hornado",26,["hornado"]],["Locro de papa",20,["locro","yahuarlocro","sopa de papa"]],["Empanada de viento",18,["empanada"]],["Fritada",14,["fritada"]],["Helado de paila",10,["helado","paila","helado de paila"]]]},
+  {q:"Algo que llevas para el frío de Quito",a:[["Chompa",34,["chompa","chaqueta","casaca","abrigo","saco"]],["Bufanda",22,["bufanda"]],["Gorro",15,["gorro","gorra","sombrero"]],["Guantes",11,["guante"]],["Paraguas",9,["paraguas","sombrilla"]]]},
+  {q:"Un lugar para visitar en Quito",a:[["El Panecillo",30,["panecillo","virgen del panecillo"]],["Centro Histórico",24,["centro","centro historico","plaza grande"]],["Mitad del Mundo",16,["mitad del mundo","mitad","linea ecuatorial"]],["TelefériQo",13,["teleferico","telferico","teleferiqo"]],["La Ronda",9,["la ronda","ronda"]]]},
+  {q:"Algo que se grita en las fiestas",a:[["¡Viva Quito!",38,["viva quito","viva"]],["¡Salud!",20,["salud"]],["¡Otra, otra!",14,["otra","otra otra"]],["¡Achachay!",10,["achachay"]],["¡Fiesta!",8,["fiesta"]]]}
+];
+const QGREET=[["¡Bienvenidos",1.35,1.1,"wow"],["a la trivia de las Fiestas de Quito!",1.05,1],["Soy Tito, su chulla presentador.",1,1],["¡Que viva Quito!",1.4,1.15,"wow"]];
+const QIDLE=[
+  [["¡Achachay!",1.4,1.1,"wow"],["Qué frío hace aquí arriba.",0.9,0.95,"sad"]],
+  [["Si no presionan jugar,",1,1,"look"],["me voy en la chiva.",1.2,1.05,"sus"]],
+  [["¿Alguien trajo canelazo?",1.2,1],["Pregunto por un amigo.",0.8,0.9,"sus"]],
+  [["Dato curioso:",1.2,1],["Quito fue el primer Patrimonio Cultural de la Humanidad, junto con Cracovia.",1,1,"wow"],["Yo sigo esperando mi diploma.",0.8,0.9,"sad"]],
+  [["Mi abuelita jugaba cuarenta mejor que todos ustedes.",1.1,1,"sus"]],
+  [["Esta trivia es más quiteña",1.1,1],["que el frío de la mañana.",0.9,0.95,"sus"]],
+  [["¡Sí ve!",1.4,1.1,"look"],["El botón amarillo.",1,1,"look"],["Ese mismo.",1.1,1]],
+  [["Prueben el chullómetro,",1.1,1,"look"],["a ver quién es el más quiteño.",1,1,"sus"]],
+  [["Ya mismo empieza la fiesta.",1.1,1],["Bueno, ya mismo quiteño.",0.8,0.9,"sus"],["O sea, quién sabe cuándo.",0.7,0.85,"sad"]]
+];
+const MELQ=[69,null,72,76,74,72,71,72, 69,null,64,null,69,71,72,null, 74,null,77,76,74,72,71,74, 72,null,71,69,68,null,null,null,
+            69,null,72,76,74,72,71,72, 76,null,77,76,74,null,72,null, 71,72,74,76,74,72,71,68, 69,null,null,null,64,null,69,null];
+const CHQ2=[[57,60,64],[62,65,69],[52,56,59],[57,60,64]],BSQ=[[33,40],[38,45],[40,47],[33,40]];
+const NARANJILLA={rind:"#F28C1E",flesh:"#86C84A",seed:"#2E4A1A",s:0.9,core:"#C2E68A"};
+const ED0={BANK,NBANK,GWORDS,FBANK,IDLE,GREET,fruit:FRUITS[3]};
+var QUITO=false;
+function setEdition(q){
+  QUITO=q;document.body.classList.toggle("quito",q);
+  BANK=q?QBANK:ED0.BANK;NBANK=q?QNBANK:ED0.NBANK;GWORDS=q?QGWORDS:ED0.GWORDS;FBANK=q?QFBANK:ED0.FBANK;
+  IDLE=q?QIDLE:ED0.IDLE;GREET=q?QGREET:ED0.GREET;FRUITS[3]=q?NARANJILLA:ED0.fruit;idleSet=IDLE;
+  $("t2").textContent=q?"Fiestas de Quito":"entretenida";document.title=q?"Trivia Fiestas de Quito":"Trivia entretenida";
+  $("chullBtn").classList.toggle("hide",!q);$("edBtn").textContent=q?"Cambiar a edición normal":"Edición Fiestas de Quito";
+}
+const CHULLQ=[
+  "¿Te has subido a una chiva en fiestas?","¿Sabes jugar cuarenta?","¿Has dicho «¡achachay!» esta semana?","¿Te sabes la letra del Chulla Quiteño?",
+  "¿Has tomado canelazo esta temporada?","¿Has gritado «¡Viva Quito!» sin que nadie te lo pida?","¿Sales con chompa aunque haga sol?",
+  "¿Has subido al Panecillo a ver la ciudad?","¿Has visto una carrera de coches de madera?","¿Terminas tus frases con «sí ve»?"
+];
+var H=null;let inChull=false;
+$("htChar").innerHTML=$("qtChar").innerHTML.replace(/id="qt/g,'id="ht');
+const arcD=(a0,a1,r)=>{const p=a=>[150+r*Math.cos(Math.PI*(1-a)),150-r*Math.sin(Math.PI*(1-a))];const [x0,y0]=p(a0),[x1,y1]=p(a1);return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;};
+$("gauge").insertAdjacentHTML("afterbegin",["#9AA6C8","#4AA8FF","#21B38A","#FFD23F"].map((c,k)=>`<path d="${arcD(k/4+0.005,(k+1)/4-0.005,110)}" fill="none" stroke="${c}" stroke-width="26"/>`).join(""));
+function startChull(){
+  quiet();inChull=true;H={k:0,yes:0};
+  $("vShow").classList.add("hide");$("vChull").classList.remove("hide");$("hres").classList.add("hide");$("hask").classList.remove("hide");
+  chullQ();say([["¡El chullómetro!",1.4,1.1,"wow"],["Responde con la verdad.",1,1,"look"],["Yo me doy cuenta si mientes.",0.8,0.9,"sus"]]);
+}
+function chullQ(){$("hnum").textContent=`Pregunta ${H.k+1} de ${CHULLQ.length}`;$("hq").textContent=CHULLQ[H.k];const q=$("hq");q.classList.remove("popw");void q.offsetWidth;q.classList.add("popw");}
+function chullAns(y){
+  if(!H||H.k>=CHULLQ.length)return;H.yes+=y?1:0;H.k++;sting([y?79:67],0.06,0.12);
+  if(H.k<CHULLQ.length){chullQ();return;}
+  $("hask").classList.add("hide");$("hres").classList.remove("hide");
+  const pct=Math.round(H.yes/CHULLQ.length*100),t0=performance.now(),nd=$("needle");$("hpct").textContent="0%";$("hverd").textContent="Midiendo…";
+  if(AC){const s=AC.currentTime;for(let k=0;k<14;k++)noise(s+k*0.09,0.07,0.25+k*0.02,"bandpass",320,sfx);}
+  const step=now=>{if(!H)return;const k=Math.min(1,(now-t0)/1500),e=1-Math.pow(1-k,3),v=pct*e+(k<1?Math.sin(now/60)*4*(1-k):0);
+    nd.setAttribute("transform",`rotate(${-90+180*Math.max(0,Math.min(100,v))/100} 150 150)`);$("hpct").textContent=Math.round(pct*e)+"%";
+    if(k<1)requestAnimationFrame(step);else chullDone(pct);};
+  requestAnimationFrame(step);
+}
+function chullDone(pct){
+  const v=pct<=20?["Turista perdido en el Centro Histórico",[["¿Seguro que vives en Quito?",1,1,"sus"],["Te falta chiva y canelazo.",0.9,0.95,"sad"]]]
+    :pct<=50?["Quiteño en entrenamiento",[["¡Vas bien!",1.2,1.05,"wow"],["Pero todavía te falta calle.",0.9,0.95,"sus"]]]
+    :pct<=80?["Chulla de corazón",[["¡Así se hace, mi chulla!",1.3,1.05,"wow"],["Quito está orgulloso.",1,1]]]
+    :["Chulla quiteño certificado",[["¡Chulla quiteño certificado!",1.5,1.15,"wow"],["Tú eres el dueño de este precioso patrimonio.",1,1],["¡Que viva Quito!",1.4,1.15,"wow"]]];
+  $("hverd").textContent=v[0];sting(pct>50?[72,76,79,84]:[67,64],0.08,0.4);if(pct>80)confetti();
+  say([[pct+" por ciento de quiteñidad.",1.1,1,"look"]].concat(v[1]));
+}
+function closeChull(){inChull=false;H=null;stopSpeech();$("vChull").classList.add("hide");$("vShow").classList.remove("hide");hideBubble(0);scheduleIdle(3000);}
+$("chullBtn").onclick=()=>{if(!played)startChull();};
+$("hyes").onclick=()=>chullAns(true);$("hno").onclick=()=>chullAns(false);
+$("hagain").onclick=()=>{quiet();H={k:0,yes:0};$("hres").classList.add("hide");$("hask").classList.remove("hide");chullQ();say([["¡Siguiente valiente!",1.3,1.05,"wow"]]);};
+$("hback").onclick=closeChull;
+$("edBtn").onclick=()=>{if(played)return;setEdition(!QUITO);sting([72,79],0.08,0.2);say(QUITO?[["¡Edición Fiestas de Quito!",1.4,1.1,"wow"],["¡Que viva Quito!",1.4,1.15,"wow"]]:[["Volvemos a la edición normal.",1,1],["Qué aburrido.",0.7,0.85,"sus"]]);scheduleIdle(7000);};
+$("startQ").onclick=()=>{setEdition(true);$("start").click();};
+try{if(location.hash==="#quito")setEdition(true);}catch(e){}
 function confetti(){
   const cs=["#FFD23F","#FF5C8D","#7CF2D8","#fff","#8B6CF0"];
   for(let k=0;k<48;k++){const d=document.createElement("div");d.className="conf";d.style.left=Math.random()*100+"vw";d.style.background=cs[k%cs.length];
@@ -1331,7 +1492,7 @@ function finale(){
     title="¡Empate!";text=pl[0].name+" y "+pl[1].name+" con "+pl[0].pts+" puntos.";
   }else{
     const w=pl[0].pts>pl[1].pts?pl[0]:pl[1],l=w===pl[0]?pl[1]:pl[0];
-    line=[["¡Y el ganador del torneo es",1.3,0.95,"wow"],[w.name+"!",1.6,1.1,"wow"],["Felicidades.",1.1,1],["Los perdedores, a lavar los platos.",0.8,0.9,"sus"]];
+    line=[["¡Y el ganador del torneo es",1.3,0.95,"wow"],[w.name+"!",1.6,1.1,"wow"],["Felicidades.",1.1,1],["Los perdedores, a lavar los platos.",0.8,0.9,"sus"]].concat(QUITO?[["¡Que viva Quito!",1.4,1.15,"wow"]]:[]);
     title="¡Ganó "+w.name+"!";text=w.pts+" contra "+l.pts+" puntos.";
   }
   say(line,()=>card({icon:"★",c:"#E0A800",kick:"Fin del torneo",title,text,btn:"Jugar otra vez",fn:resetAll}));
@@ -1341,8 +1502,8 @@ $("quit").onclick=()=>{wasRunning=pauseTimer();$("qov").classList.remove("off");
 $("qno").onclick=()=>{$("qov").classList.add("off");if(wasRunning)resumeTimer();};
 $("qyes").onclick=()=>{sting([67,64,60],0.1,0.4);resetAll();};
 function resetAll(){
-  gen++;T=null;Q=null;inRound=false;inCut=false;C=null;inNum=false;N=null;inGes=false;G=null;inFeud=false;F=null;inWhack=false;W=null;clearInterval(gTick);keepAwake(false);stopTimer();quiet();stopSpeech();["bubble","bubble2","bubble3"].forEach(id=>$(id).classList.remove("on"));
-  ["vMap","vRound","vCut","vNum","vGes","vFeud","vWhack"].forEach(id=>$(id).classList.add("hide"));$("vShow").classList.remove("hide");
+  gen++;T=null;Q=null;inRound=false;inCut=false;C=null;inNum=false;N=null;inGes=false;G=null;inFeud=false;F=null;inWhack=false;W=null;inChull=false;H=null;clearInterval(gTick);keepAwake(false);stopTimer();quiet();stopSpeech();["bubble","bubble2","bubble3"].forEach(id=>$(id).classList.remove("on"));
+  ["vMap","vRound","vCut","vNum","vGes","vFeud","vWhack","vChull"].forEach(id=>$(id).classList.add("hide"));$("vShow").classList.remove("hide");
   ["panel","rov","qov"].forEach(id=>$(id).classList.add("off"));$("cMap").classList.add("hide");$("quit").classList.add("hide");
   played=false;idleSet=IDLE;showTeams(false);showCtrl("cPlay");flyIn();
 }
@@ -1445,7 +1606,7 @@ function frame(now){
     $("fte").setAttribute("transform",`translate(0 140) scale(1 ${blink}) translate(0 -140)`);
     $("ftpl").setAttribute("cx",290+lk.x);$("ftpr").setAttribute("cx",392+lk.x);
   }
-  [[inRound,"qt"],[inCut,"ct"],[inNum,"nt"],[inGes,"gt"],[inFeud,"dt"],[inWhack,"wt"]].forEach(([on,m])=>{if(!on)return;
+  [[inRound,"qt"],[inCut,"ct"],[inNum,"nt"],[inGes,"gt"],[inFeud,"dt"],[inWhack,"wt"],[inChull,"ht"]].forEach(([on,m])=>{if(!on)return;
     $(m+"h").setAttribute("transform",`rotate(${-jaw+tilt} 240 234)`);
     $(m+"e").setAttribute("transform",`translate(0 140) scale(1 ${blink}) translate(0 -140)`);
     $(m+"pl").setAttribute("cx",290+lk.x);$(m+"pr").setAttribute("cx",392+lk.x);
