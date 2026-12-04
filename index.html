@@ -404,14 +404,19 @@ const MODE_IDLE=[
 [["Tranquilo,",1,0.9],["no hay respuesta incorrecta.",1.1,1],["Todavía.",0.6,0.8,"sus"]],
 [["Solo o en equipos.",1.1,1,"look"],["Es la decisión más importante de tu vida.",1.2,1.05,"wow"],["De hoy.",0.7,0.85]],
 [["Si juegas solo,",1,1],["al menos no tienes a quién echarle la culpa.",1.1,1.05,"sus"]],
-[["En equipo se pierde mejor.",1.2,1,"wow"],["Créeme, tengo experiencia.",0.8,0.9,"sad"]]
+[["En equipo se pierde mejor.",1.2,1,"wow"],["Créeme, tengo experiencia.",0.8,0.9,"sad"]],
+[["Piénsalo bien.",1,0.9,"look"],["O no lo pienses, que se hace tarde.",1.1,1.1,"sus"]],
+[["Los equipos son como las familias:",1.1,1],["todos pelean por el control remoto.",0.9,0.95,"sus"]],
+[["Elige rápido,",1.2,1.1],["que me estoy quedando sin chistes.",0.8,0.9,"sad"],["Mentira, tengo como mil.",1.2,1,"wow"]]
 ];
 const SOLO=[["Muy bien,",1.1,1],["tú contra mí.",1.2,1.05,"sus"],["Spoiler: gano yo.",0.8,0.9,"wow"]];
 const TEAMS=[["¡Equipos!",1.5,1.1,"wow"],["Me encanta el drama.",1.1,1],["Escriban sus nombres,",1,1,"look"],["y nada de groserías.",0.8,0.85,"sus"]];
 const TEAMS_IDLE=[
 [["Un buen nombre de equipo vale tres puntos.",1.1,1,"look"],["Mentira. Vale cero.",0.7,0.85,"sus"]],
 [["¿Todavía pensando el nombre?",1.2,1,"wow"],["Así van a ser con las preguntas.",0.8,0.9,"sad"]],
-[["Les sugiero Los Sabelotodo.",1.2,1.05],["Bueno, no. Mejor algo más realista.",0.8,0.9,"sus"]]
+[["Les sugiero Los Sabelotodo.",1.2,1.05],["Bueno, no. Mejor algo más realista.",0.8,0.9,"sus"]],
+[["Nombre prohibido:",1.1,1,"sus"],["Los Perdedores.",0.9,0.95],["Porque sería spoiler.",0.8,0.9,"sus"]],
+[["Un nombre con rima da buena suerte.",1.1,1,"look"],["Lo leí en el horóscopo de los presentadores.",0.9,0.95,"sus"]]
 ];
 const READY=(a,b)=>[["¡Atención!",1.5,1.1,"wow"],[a,1.2,1],["contra",0.8,0.9,"sus"],[b+".",1.2,1],["Que gane el mejor.",1.1,1],["O el que tenga más suerte.",0.7,0.85,"sus"]];
 let IDLE=[
@@ -426,7 +431,17 @@ let IDLE=[
 [["Si presionas jugar, te doy puntos.",1.2,1.05,"look"],["Si no, igual te los doy,",1,1],["pero tristes.",0.6,0.8,"sad"]],
 [["Psst.",1.4,1,"sus"],["El botón amarillo.",1,1,"look"],["Ese. El grande.",1.2,1.1,"look"]],
 [["No estoy nervioso.",1.2,1.2],["Así se me mueve la boca siempre.",1,1,"wow"]],
-[["¿Sabes qué es lo mejor de esta trivia?",1.2,1],["Que todavía no empieza",1,1,"sus"],["y ya vas perdiendo.",0.7,0.85]]
+[["¿Sabes qué es lo mejor de esta trivia?",1.2,1],["Que todavía no empieza",1,1,"sus"],["y ya vas perdiendo.",0.7,0.85]],
+[["¿Sabías que los presentadores también tenemos sentimientos?",1.1,1,"sad"],["Yo tampoco.",0.8,0.9,"sus"]],
+[["Ensayé este juego cien veces.",1.1,1],["Perdí noventa y nueve.",0.8,0.9,"sad"]],
+[["Toca jugar.",1.2,1,"look"],["El botón no muerde.",1,1],["Casi nunca.",0.7,0.85,"sus"]],
+[["Estoy hecho de cuadrados y círculos,",1,1],["y aun así tengo más estilo que muchos.",1.1,1,"sus"]],
+[["Si te aburres, cuenta mis pestañas.",1.1,1,"look"],["Spoiler: no tengo.",0.8,0.9,"sad"]],
+[["Mi hélice no es decoración.",1.1,1],["Bueno, un poquito sí.",0.8,0.9,"sus"]],
+[["Si ganas, te doy un aplauso.",1.2,1,"wow"],["Imaginario. No tengo manos.",0.8,0.9,"sad"]],
+[["Hagamos un trato:",1.1,1,"sus"],["tú presionas jugar y yo dejo de hablar.",1,1],["Mentira, no voy a dejar de hablar.",0.8,0.9,"wow"]],
+[["Estoy calentando la quijada.",1.1,1],["Ba, be, bi, bo, bu.",1.5,1.2,"wow"],["Lista.",1,1]],
+[["Mi psicólogo dice que espere con paciencia.",1,1,"sad"],["Mi psicólogo no me conoce.",0.8,0.9,"sus"]]
 ];
 
 let voice=null,muted=false,token=0,talking=false,expr="",idleTimer=0,bubbleTimer=0,bag=[];
@@ -645,10 +660,41 @@ const ROUNDS=[
   {n:"100 IAs dicen",i:"100",c:"#E0A800",r:"Le preguntamos a 100 IAs. Escribe las respuestas más populares del tablero. Con tres errores, el otro equipo puede robar los puntos. La última pregunta vale doble.",
    l:[["¡Última parada!",1.5,1.1,"wow"],["Cien IAs dicen.",1.2,1],["Le preguntamos a cien inteligencias artificiales.",1,1,"look"],["Ninguna se negó. Raro.",0.8,0.9,"sus"]]}
 ];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const QCORRECT=[[["¡Qué bestia!",1.5,1.15,"wow"],["Así responde un chulla.",1.1,1]],[["¡Bacán!",1.5,1.1,"wow"],["Eso merece un canelazo.",1,1,"sus"]],[["¡Viva Quito!",1.4,1.15,"wow"],["Y viva esa respuesta.",1.1,1]]];
+const QWRONG=[[["¡Atatay!",1.2,1,"sad"],["Esa respuesta da cosa.",0.9,0.95,"sus"]],[["¡Arrarray!",1.3,1.05,"wow"],["Eso quemó.",0.9,0.95,"sad"]],[["Uy, mi pana.",1,1,"sad"],["Eso ni en la chiva se dice.",0.9,0.95,"sus"]]];
+const QMAP_IDLE=[[["Esta isla tiene mejor vista que el Panecillo.",1.1,1,"look"],["No le digan a la Virgen.",0.8,0.9,"sus"]],[["¡Viva Quito!",1.4,1.15,"wow"],["Lo digo cada cinco minutos, es reglamento.",0.9,0.95,"sus"]],[["Si me caigo de esta isla,",1,1,"sad"],["aterrizo en el TelefériQo.",1.1,1,"sus"]]];
+const SKIPS=[
+  [["¿Se saltan esta isla?",1.3,1,"wow"],["Bueno, aquí nadie suma puntos.",0.9,0.95,"sus"]],
+  [["¿Pasamos de largo?",1.2,1,"wow"],["Esta isla se va a sentir muy sola.",0.8,0.9,"sad"]],
+  [["Saltando islas como si nada.",1.1,1,"sus"],["Ni los turistas hacen eso.",0.9,0.95]],
+  [["Bueno, bueno.",1,1],["Esta isla tampoco era tan bonita.",0.8,0.9,"sus"]]
+];
+const LEADS=[
+  w=>[[w+" va ganando,",1.2,1,"wow"],["lo cual me sorprende tanto como a ustedes.",0.8,0.9,"sus"]],
+  w=>[["Punto para "+w+".",1.2,1,"wow"],["El otro equipo,",1,1],["a llorar al baño.",0.7,0.85,"sad"]],
+  w=>[[w+" está en primer lugar.",1.2,1,"wow"],["Que no se les suba a la cabeza.",0.9,0.95,"sus"]],
+  w=>[["Atención:",1.1,1,"look"],[w+" huele a campeón.",1.2,1.05,"wow"],["O a nervios. No estoy seguro.",0.8,0.9,"sus"]],
+  w=>[[w+" adelante.",1.2,1,"wow"],["Pero esto no se acaba hasta que el presentador cante.",1,1,"sus"],["Y yo canto horrible.",0.8,0.9,"sad"]]
+];
+const TIES=[[["¡Empate!",1.5,1.1,"wow"],["Qué emoción.",1.1,1],["Bueno, para ustedes.",0.7,0.85,"sus"]],[["¡Empatados!",1.5,1.1,"wow"],["Ni con calculadora se separan.",0.9,0.95,"sus"]]];
+const SOLOPTS=[
+  p=>[["Llevas "+p+" puntos.",1.1,1],["Nada mal.",1,1],["Para ser tú.",0.7,0.85,"sus"]],
+  p=>[[p+" puntos.",1.2,1,"wow"],["Ya casi me ganas.",1,1],["Casi.",0.7,0.85,"sus"]],
+  p=>[["Vas con "+p+" puntos.",1.1,1],["Tu mamá estaría orgullosa.",1.1,1,"wow"],["Más o menos.",0.7,0.85,"sus"]]
+];
+const SOLOS=[SOLO,[["Tú solito.",1.1,1],["Valiente.",1.2,1.05,"wow"],["O sin amigos. No juzgo.",0.8,0.9,"sus"]],[["Modo solitario.",1,1],["Como yo los domingos.",0.8,0.9,"sad"]]];
+const TEAMSS=[TEAMS,[["¡Equipos!",1.5,1.1,"wow"],["Que empiece la rivalidad.",1.1,1,"sus"],["Escriban sus nombres,",1,1,"look"],["y que sean cortitos, que me canso.",0.8,0.9,"sad"]]];
+const NOBUZZ=[[["¿Nadie?",1.3,1,"wow"],["Qué silencio tan incómodo.",0.8,0.9,"sus"]],[["¿Hola?",1.3,1,"wow"],["¿Siguen vivos?",1,1,"sus"]],[["Nadie tocó el botón.",1,1,"sad"],["Ni por accidente.",0.8,0.9,"sus"]]];
 const MAP_IDLE=[
   [["El trofeo no se va a ganar solo.",1.1,1,"look"],["Bueno, técnicamente sí, pero no.",0.8,0.9,"sus"]],
   [["¿Listos para la siguiente?",1.2,1,"wow"],["Yo nací listo.",1,1],["Hace cinco minutos.",0.7,0.85,"sus"]],
-  [["Desde aquí ya se ve el trofeo.",1.1,1,"look"],["Brilla mucho.",1.2,1,"wow"],["Es de plástico, pero brilla.",0.7,0.85,"sus"]]
+  [["Desde aquí ya se ve el trofeo.",1.1,1,"look"],["Brilla mucho.",1.2,1,"wow"],["Es de plástico, pero brilla.",0.7,0.85,"sus"]],
+[["Desde aquí arriba se ve todo.",1.1,1,"look"],["Hasta las trampas.",0.8,0.9,"sus"]],
+  [["Esta hélice consume mucha energía.",1,1,"sad"],["Avancen antes de que me quede sin batería.",1.1,1.05,"wow"]],
+  [["Hora de la verdad.",1.1,1],["Bueno, de la siguiente ronda.",0.9,0.95,"sus"]],
+  [["Respiren.",0.9,0.9,"look"],["Estiren las manos.",1,1],["Listo. Suficiente ejercicio por hoy.",1.1,1.05,"sus"]],
+  [["¿Saben qué hay en la próxima isla?",1.2,1,"look"],["Yo tampoco. Me da miedo.",0.8,0.9,"sad"]]
 ];
 const XS=[150,440,730,1020,1310,1600,1910],YS=[370,300,380,290,370,300,340],WW=2080,WH=600;
 const ISLE=["#7BD389","#FF8A3D","#FF5C8D","#8B6CF0","#21B38A","#E0A800","#FFD23F"];
@@ -733,7 +779,7 @@ function card(o){
 function mapBtn(label,fn){$("cMap").classList.remove("hide");$("mapBtn").textContent=label;$("mapBtn").onclick=()=>{$("cMap").classList.add("hide");quiet();fn();};}
 $("skipBtn").onclick=()=>{
   if(!T||T.at<0||T.at>4)return;const i=T.at;$("cMap").classList.add("hide");quiet();sting([79,74,67],0.08,0.25);
-  say([["¿Se saltan esta isla?",1.3,1,"wow"],["Bueno, aquí nadie suma puntos.",0.9,0.95,"sus"]],()=>afterRound(i));
+  say(rnd(SKIPS),()=>afterRound(i));
 };
 function startTournament(mode,names){
   quiet();$("vShow").classList.add("hide");$("vMap").classList.remove("hide");$("cMap").classList.add("hide");
@@ -750,7 +796,7 @@ function startTournament(mode,names){
 }
 function arrive(i){
   T.at=i;renderStations();
-  say(ROUNDS[i].l,()=>{mapBtn(`Entrar a la ronda ${i+1}`,()=>enterRound(i));idleSet=MAP_IDLE;scheduleIdle(6000);});
+  say(ROUNDS[i].l,()=>{mapBtn(`Entrar a la ronda ${i+1}`,()=>enterRound(i));idleSet=QUITO?MAP_IDLE.concat(QMAP_IDLE):MAP_IDLE;scheduleIdle(6000);});
 }
 function enterRound(i){
   const r=ROUNDS[i];
@@ -772,9 +818,9 @@ function finishRound(i){
 function afterRound(i){
   T.done=i+1;renderStations();countUp();setCrowns();sting([72,76,79,84],0.07,0.4);
   const pl=T.players;let line;
-  if(T.mode==="solo")line=[["Llevas "+pl[0].pts+" puntos.",1.1,1],["Nada mal.",1,1],["Para ser tú.",0.7,0.85,"sus"]];
-  else if(pl[0].pts===pl[1].pts)line=[["¡Empate!",1.5,1.1,"wow"],["Qué emoción.",1.1,1],["Bueno, para ustedes.",0.7,0.85,"sus"]];
-  else{const w=pl[0].pts>pl[1].pts?pl[0]:pl[1];line=Math.random()<.5?[[w.name+" va ganando,",1.2,1,"wow"],["lo cual me sorprende tanto como a ustedes.",0.8,0.9,"sus"]]:[["Punto para "+w.name+".",1.2,1,"wow"],["El otro equipo,",1,1],["a llorar al baño.",0.7,0.85,"sad"]];}
+  if(T.mode==="solo")line=rnd(SOLOPTS)(pl[0].pts);
+  else if(pl[0].pts===pl[1].pts)line=rnd(TIES);
+  else{const w=pl[0].pts>pl[1].pts?pl[0]:pl[1];line=rnd(LEADS)(w.name);}
   say(line,()=>{
     if(i<4)flyTo(i+2,()=>arrive(i+1));
     else flyTo(6,finale);
@@ -804,14 +850,21 @@ const CORRECT=[
   [["¡Correcto!",1.6,1.15,"wow"],["Estoy impresionado.",1,1],["Un poquito.",0.7,0.85,"sus"]],
   [["¡Bien!",1.5,1.1,"wow"],["Hasta un reloj parado acierta dos veces al día.",0.9,0.95,"sus"]],
   [["¡Exacto!",1.5,1.1,"wow"],["¿Seguro que no lo buscaste en internet?",0.9,0.95,"sus"]],
-  [["¡Sí señor!",1.5,1.1,"wow"],["Anoten eso, que no pasa seguido.",0.8,0.9,"sus"]]
+  [["¡Sí señor!",1.5,1.1,"wow"],["Anoten eso, que no pasa seguido.",0.8,0.9,"sus"]],
+[["¡Bravo!",1.5,1.1,"wow"],["Si sigues así, me quedo sin trabajo.",0.9,0.95,"sad"]],
+  [["¡Correctísimo!",1.5,1.1,"wow"],["Esa palabra no existe, pero tu respuesta sí.",0.9,0.95,"sus"]],
+  [["¡Eso!",1.5,1.15,"wow"],["Cerebro nivel experto.",1.1,1],["O suerte nivel experto.",0.8,0.9,"sus"]],
+  [["¡Sí!",1.5,1.1,"wow"],["Ya me caes mejor.",1,1]]
 ];
 const WRONG=[
   [["¡Incorrecto!",0.8,1,"sad"],["Pero lo dijiste con mucha confianza.",1.1,1,"sus"]],
   [["No.",0.6,0.8,"sad"],["Simplemente, no.",0.7,0.85,"sus"]],
-  [["Uy.",1.3,1,"wow"],["Eso dolió.",0.8,0.9,"sad"],["A mí, no a ti.",0.7,0.85,"sus"]]
+  [["Uy.",1.3,1,"wow"],["Eso dolió.",0.8,0.9,"sad"],["A mí, no a ti.",0.7,0.85,"sus"]],
+[["Casi.",1,1,"look"],["Bueno, no tan casi.",0.8,0.9,"sus"]],
+  [["¡Error!",0.9,1,"sad"],["Pero con mucho estilo.",1.1,1,"sus"]],
+  [["Esa respuesta existe en otro universo.",1,1,"sus"],["En este, no.",0.7,0.85,"sad"]],
+  [["No pasa nada.",1,1],["Bueno, sí pasa:",0.9,0.95,"sus"],["no sumas nada.",0.7,0.85,"sad"]]
 ];
-const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];}return a;};
 const TD=["#22806E","#B04470"];
 var Q=null;let tmr=0,tEnd=0,tDur=1;
@@ -879,7 +932,7 @@ function pick(k){
     const pts=100+(T.mode==="solo"?Math.round(timeLeft()/15*50/10)*10:0);
     award(Q.who,pts);if(T.mode==="solo")Q.correct++;
     hint("+"+pts+" para "+T.players[Q.who].name);sting([72,76,79,84],0.06,0.3);
-    say(rnd(CORRECT),()=>setTimeout(nextQ,500));
+    say(rnd(QUITO?CORRECT.concat(QCORRECT):CORRECT),()=>setTimeout(nextQ,500));
   }else wrong(k);
 }
 function wrong(k){
@@ -887,7 +940,7 @@ function wrong(k){
   stopTimer();
   if(k!=null){const b=$("opts").querySelector(`[data-k="${k}"]`);b.classList.add("bad");b.disabled=true;}
   sting([64,60],0.12,0.3);Q.tried.add(Q.who);
-  const ans=Q.cur.opts[Q.cur.ans],first=k==null?[["¡Se acabó el tiempo!",1.4,1.1,"wow"]]:rnd(WRONG);
+  const ans=Q.cur.opts[Q.cur.ans],first=k==null?[["¡Se acabó el tiempo!",1.4,1.1,"wow"]]:rnd(QUITO?WRONG.concat(QWRONG):WRONG);
   if(T.mode!=="solo"&&!Q.tried.has(1-Q.who)){
     const o=1-Q.who;$("bz"+Q.who).classList.remove("hit");Q.who=o;setOpts(true,o);$("bz"+o).classList.add("hit");hint("¡Robo! Responde "+T.players[o].name);
     say([first[0],["¡Robo para "+T.players[o].name+"!",1.4,1.1,"wow"]]);
@@ -900,7 +953,7 @@ function wrong(k){
 function noBuzz(){
   if(!Q||Q.phase!=="buzz")return;
   Q.phase="reveal";setBuzz([]);reveal();const ans=Q.cur.opts[Q.cur.ans];hint("La respuesta era: "+ans);
-  say([["¿Nadie?",1.3,1,"wow"],["Qué silencio tan incómodo.",0.8,0.9,"sus"],["Era "+ans+".",1,1]],()=>setTimeout(nextQ,500));
+  say(rnd(NOBUZZ).concat([["Era "+ans+".",1,1]]),()=>setTimeout(nextQ,500));
 }
 function endClassic(){
   stopTimer();Q.phase="end";const i=Q.i,pl=T.players;
@@ -984,7 +1037,7 @@ function doCut(f,A,B){
   if(AC){noise(AC.currentTime,0.12,0.4,"highpass",3000,sfx);sting([small>=47?88:small>=40?84:small>=25?79:72],0.05,0.18);}
   const now=performance.now();
   if(!talking&&now>C.quipAt&&(small>=47||small<15)){C.quipAt=now+2800;
-    say(small>=47?[[rnd(["¡Perfecto!","¡Cirujano!","¡Mitad exacta!","¡Qué precisión!"]),1.5,1.15,"wow"]]:[[rnd(["¡De ladito!","Eso fue un mordisco.","¿Eso fue un corte o un saludo?"]),0.9,1,"sus"]]);}
+    say(small>=47?[[rnd(["¡Perfecto!","¡Cirujano!","¡Mitad exacta!","¡Qué precisión!","¡Samurái!","¡Ni con regla!","¡Láser!"]),1.5,1.15,"wow"]]:[[rnd(["¡De ladito!","Eso fue un mordisco.","¿Eso fue un corte o un saludo?","¿Cortaste con los ojos cerrados?","La fruta se está riendo de ti.","Eso no es corte, es caricia."]),0.9,1,"sus"]]);}
 }
 function drawWhole(x,f){
   const F=FRUITS[f.type],r=f.r;x.save();x.translate(f.x,f.y);x.rotate(f.rot);
@@ -1138,7 +1191,7 @@ function numReveal(){
     if(T.mode==="solo"){
       const e=Math.abs(N.g[0]-a),pts=e===0?150:Math.max(0,Math.round((1-e/q.tol)*10)*10);
       T.players[0].pts+=pts;N.gains[0]+=pts;out=(e===0?"¡Exacto! ":"Te alejaste "+fmt(e,{})+". ")+"+"+pts+" puntos";
-      line=[[String(a)+unitTxt(q)+"!",1.4,1.1,"wow"]].concat(e===0?[["¡Exacto!",1.6,1.2,"wow"],["¿Hiciste trampa?",0.9,0.95,"sus"]]:pts>=70?[["¡Muy cerca!",1.3,1.05,"wow"]]:pts>=30?[["Ni tan lejos.",1,1]]:[["Uy.",1.2,1,"wow"],["Ni cerca.",0.7,0.85,"sad"]]);
+      line=[[String(a)+unitTxt(q)+"!",1.4,1.1,"wow"]].concat(e===0?rnd([[["¡Exacto!",1.6,1.2,"wow"],["¿Hiciste trampa?",0.9,0.95,"sus"]],[["¡Clavado!",1.6,1.2,"wow"],["Eres una calculadora con patas.",1,1,"sus"]]]):pts>=70?rnd([[["¡Muy cerca!",1.3,1.05,"wow"]],[["¡Casi casi!",1.4,1.1,"wow"],["Te faltó un pelito.",1,1]]]):pts>=30?rnd([[["Ni tan lejos.",1,1]],[["Tibio, tibio.",1,1,"sus"]],[["Más o menos.",0.9,0.95,"sus"],["Como mi peinado.",0.8,0.9,"sad"]]]):rnd([[["Uy.",1.2,1,"wow"],["Ni cerca.",0.7,0.85,"sad"]],[["Frío, frío.",0.9,0.95,"sad"],["Como Quito a las seis de la mañana.",0.9,0.95,"sus"]],[["¿Estabas adivinando",1,1,"sus"],["o lanzando dados?",1.1,1,"sus"]]]));
     }else{
       const d=gs.map(g=>Math.abs(g.v-a)),m=Math.min(...d),win=gs.filter((g,j)=>d[j]===m);
       win.forEach(g=>{const pts=m===0?200:100;T.players[g.t].pts+=pts;N.gains[g.t]+=pts;});
@@ -1146,7 +1199,7 @@ function numReveal(){
       out=win.length>1?"¡Empate! Los dos suman "+(m===0?200:100):names[0]+" estuvo más cerca: +"+(m===0?200:100);
       line=[[String(a)+unitTxt(q)+"!",1.4,1.1,"wow"]].concat(m===0?[["¡Exacto!",1.6,1.2,"wow"],["Doble puntos.",1.1,1],["Y doble sospecha.",0.8,0.9,"sus"]]
         :win.length>1?[["¡Empate!",1.5,1.1,"wow"],["Igual de cerca.",1,1],["O igual de lejos.",0.7,0.85,"sus"]]
-        :[[names[0]+" estuvo más cerca.",1.2,1,"wow"],rnd([["Bien calculado.",1,1],["Suerte, seguramente.",0.8,0.9,"sus"],["El otro equipo, a estudiar.",0.8,0.9,"sad"]])]);
+        :[[names[0]+" estuvo más cerca.",1.2,1,"wow"],rnd([["Bien calculado.",1,1],["Suerte, seguramente.",0.8,0.9,"sus"],["El otro equipo, a estudiar.",0.8,0.9,"sad"],["Ojo de águila.",1.1,1,"wow"],["Le pegaron al número. Casi.",1,1,"sus"]])]);
     }
     $("nout").textContent=out;numScore();
     say(line,()=>{if(!N)return;$("nnext").textContent=N.k+1>=N.list.length?"Ver resultados":"Siguiente pregunta";$("nnext").classList.remove("hide");});
@@ -1231,7 +1284,7 @@ function endTurnG(){
   $("gbtns").classList.add("hide");$("gcat").textContent="";$("gword").textContent="¡Tiempo!";$("gtime").textContent="0 s";
   if(AC){tone(AC.currentTime,48,0.6,"sawtooth",0.12,sfx,900);}
   const t=G.turn,p=T.players[t],teams=T.mode!=="solo",n=G.res[t].filter(r=>r[1]).length;
-  const line=[["¡Tiempo!",1.5,1.1,"wow"],[(teams?p.name+" adivinó ":"Adivinaron ")+n+(n===1?" palabra.":" palabras."),1.1,1],n>=6?["¡Eso fue telepatía!",1.3,1.05,"wow"]:n<=2?["Ese actor no gana un Óscar.",0.8,0.9,"sus"]:["Nada mal.",1,1]];
+  const line=[["¡Tiempo!",1.5,1.1,"wow"],[(teams?p.name+" adivinó ":"Adivinaron ")+n+(n===1?" palabra.":" palabras."),1.1,1],n>=6?rnd([["¡Eso fue telepatía!",1.3,1.05,"wow"],["¡Son actores de telenovela!",1.3,1.05,"wow"]]):n<=2?rnd([["Ese actor no gana un Óscar.",0.8,0.9,"sus"],["Creo que actuaron otra palabra.",0.8,0.9,"sus"]]):rnd([["Nada mal.",1,1],["Bastante decente.",1,1],["Aplausos. Pero sin sonido, que es mímica.",1,1,"sus"]])];
   const list=G.res[t].map(r=>(r[1]?"✓ ":"✗ ")+r[0]).join(" · ")||"Ninguna palabra esta vez.";
   const last=!teams||t===1;
   say(line,()=>card({icon:"?!",c:ROUNDS[3].c,kick:"Turno terminado",title:(teams?p.name+": ":"")+n+(n===1?" adivinada":" adivinadas"),text:list,btn:last?"Ver resultados":"Siguiente equipo",fn:()=>last?finishGes():preTurnG(1)}));
@@ -1309,7 +1362,7 @@ function feudGuess(){
     const row=$("dboard").children[hit];row.classList.add("flip");sting([76,81,84],0.06,0.3);
     if(F.phase==="steal"){say([["¡Robo exitoso!",1.5,1.15,"wow"],["Qué descaro.",0.9,0.95,"sus"]],()=>endFeudQ(F.ctl));return;}
     if(F.rev.size===5){say([["¡Tablero completo!",1.5,1.15,"wow"]],()=>endFeudQ(F.ctl));return;}
-    say(hit===0?[["¡La respuesta número uno!",1.5,1.1,"wow"]]:[[rnd(["¡Está en el tablero!","¡Bien!","¡Sí señor!","¡Esa la dijeron!"]),1.4,1.1,"wow"]]);
+    say(hit===0?[["¡La respuesta número uno!",1.5,1.1,"wow"]]:[[rnd(["¡Está en el tablero!","¡Bien!","¡Sí señor!","¡Esa la dijeron!","¡Bingo!","¡Adentro!","¡Eso pensaron las IAs!"]),1.4,1.1,"wow"]]);
     $("dhint").textContent="«"+F.q.a[hit][0]+"»: +"+F.q.a[hit][1]*F.mult;
   }else feudMiss(txt);
 }
@@ -1321,7 +1374,7 @@ function feudMiss(txt){
     if(teams){F.phase="steal";F.ctl=1-F.orig;feudHud();$("dhint").textContent="¡Robo! "+T.players[F.ctl].name+": una sola respuesta para quedarse con "+F.pot+" puntos";$("dgive").textContent="No sé";
       say([["¡Tres equis!",1.3,1.05,"wow"],["Robo para "+T.players[F.ctl].name+".",1.3,1.05,"wow"],["Una sola respuesta.",1,1,"look"]]);}
     else{$("dhint").textContent=(txt?"«"+txt+"» no está. ":"")+"Tres errores.";say([["¡Tres equis!",1.3,1.05,"wow"],["Las IAs no pensaron como tú.",0.8,0.9,"sad"]],()=>endFeudQ(0));}
-  }else{$("dhint").textContent=(txt?"«"+txt+"» no está en el tablero":"Pasan")+" ("+F.strikes+" de 3)";say(rnd([[["¡Equis!",1.2,1,"sad"],["Las IAs no pensaron en eso.",0.9,0.95,"sus"]],[["No está.",0.8,0.9,"sad"]],[["¡Equis!",1.2,1,"sad"],["Ninguna de las cien.",0.8,0.9,"sus"]]]));}
+  }else{$("dhint").textContent=(txt?"«"+txt+"» no está en el tablero":"Pasan")+" ("+F.strikes+" de 3)";say(rnd([[["¡Equis!",1.2,1,"sad"],["Las IAs no pensaron en eso.",0.9,0.95,"sus"]],[["No está.",0.8,0.9,"sad"]],[["¡Equis!",1.2,1,"sad"],["Ninguna de las cien.",0.8,0.9,"sus"]],[["¡Equis!",1.2,1,"sad"],["Las IAs se están riendo.",0.9,0.95,"sus"]],[["Nop.",0.8,0.9,"sad"],["Buen intento, humano.",0.9,0.95,"sus"]]]));}
 }
 function strikeFx(){
   if(AC){tone(AC.currentTime,40,0.5,"sawtooth",0.16,sfx,700);tone(AC.currentTime,46,0.5,"square",0.08,sfx,700);}
@@ -1402,7 +1455,8 @@ function whackHit(k){
   const pts=h.type==="gold"?30:h.type==="tito"?-20:10;W.score+=pts;T.players[0].pts=Math.max(0,T.players[0].pts+pts);if(pts>0)W.hits++;
   const pop=$("hp"+k);pop.textContent=(pts>0?"+":"")+pts;pop.className="hpop show"+(pts<0?" neg":h.type==="gold"?" gold":"");
   if(AC){noise(AC.currentTime,0.08,0.5,"lowpass",900,sfx);sting([pts<0?52:pts>10?88:76],0.05,0.12);}
-  if(h.type==="tito"&&!talking)say([[rnd(["¡Oye, a mí no!","¡Auch! ¡Era yo!","¡Eso fue personal!"]),1.4,1.15,"sad"]]);
+  if(h.type==="gold"&&!talking&&Math.random()<0.5)say([[rnd(["¡Dorado!","¡Ese valía oro!","¡Jackpot!"]),1.5,1.15,"wow"]]);
+  if(h.type==="tito"&&!talking)say([[rnd(["¡Oye, a mí no!","¡Auch! ¡Era yo!","¡Eso fue personal!","¡Que soy el presentador!","¡Voy a llamar a mi abogado!","¡Eso no se hace!"]),1.4,1.15,"sad"]]);
   whackHud();
 }
 function endWhack(){
@@ -1475,7 +1529,15 @@ const QIDLE=[
   [["Esta trivia es más quiteña",1.1,1],["que el frío de la mañana.",0.9,0.95,"sus"]],
   [["¡Sí ve!",1.4,1.1,"look"],["El botón amarillo.",1,1,"look"],["Ese mismo.",1.1,1]],
   [["Prueben el chullómetro,",1.1,1,"look"],["a ver quién es el más quiteño.",1,1,"sus"]],
-  [["Ya mismo empieza la fiesta.",1.1,1],["Bueno, ya mismo quiteño.",0.8,0.9,"sus"],["O sea, quién sabe cuándo.",0.7,0.85,"sad"]]
+  [["Ya mismo empieza la fiesta.",1.1,1],["Bueno, ya mismo quiteño.",0.8,0.9,"sus"],["O sea, quién sabe cuándo.",0.7,0.85,"sad"]],
+[["En Quito tenemos cuatro estaciones en un solo día.",1.1,1,"wow"],["Yo traje chompa, gafas y paraguas.",1,1,"sus"]],
+  [["¿Ya se subieron a la chiva?",1.2,1],["Yo me subí y me bajé en el Panecillo.",1,1],["Sin querer.",0.7,0.85,"sad"]],
+  [["Ya mismo empezamos.",1.1,1],["Y en Quito, ya mismo puede ser mañana.",0.9,0.95,"sus"]],
+  [["¡Qué bestia, qué fiesta!",1.4,1.1,"wow"],["Y eso que todavía no empieza.",0.9,0.95,"sus"]],
+  [["Achachay, achachay.",1.3,1,"sad"],["Alguien páseme un canelazo.",1,1],["De los sin piquete, que estoy trabajando.",0.8,0.9,"sus"]],
+  [["Dicen que el que no baila en la chiva",1.1,1],["no es quiteño.",1.2,1,"wow"],["Lo digo yo, que me lo acabo de inventar.",0.8,0.9,"sus"]],
+  [["Toca jugar, mi pana.",1.2,1,"look"],["El cuarenta puede esperar.",0.9,0.95,"sus"]],
+  [["Mi bufanda es de las fiestas del año pasado.",1.1,1],["Y del anterior.",0.9,0.95,"sus"],["Y del anterior.",0.7,0.85,"sad"]]
 ];
 const MELQ=[];
 const CHQ2=[[57,60,64],[62,65,69],[52,56,59],[57,60,64]],BSQ=[[33,40],[38,45],[40,47],[33,40]];
@@ -1593,11 +1655,11 @@ $("play").onclick=()=>{
 };
 $("m1").onclick=()=>{
   quiet();showCtrl(null);sting([72,79],0.1,0.3);
-  say(SOLO,()=>startTournament("solo",["Tú"]));
+  say(rnd(SOLOS),()=>startTournament("solo",["Tú"]));
 };
 $("m2").onclick=()=>{
   quiet();showCtrl("cTeams");showTeams(true);sting([67,71,74,79],0.08,0.35);
-  say(TEAMS,()=>{idleSet=TEAMS_IDLE;scheduleIdle(6000);});
+  say(rnd(TEAMSS),()=>{idleSet=TEAMS_IDLE;scheduleIdle(6000);});
 };
 ["n1","n2"].forEach((id,i)=>$(id).addEventListener("input",()=>{TEAM[i].talkUntil=performance.now()+380;if(idleSet)scheduleIdle(8000);}));
 $("ready").onclick=()=>{
