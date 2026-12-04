@@ -361,6 +361,7 @@ body.quito .s{background:#D62828!important;opacity:.6}body.quito .s:nth-of-type(
 <div id="hask" style="width:100%;display:flex;flex-direction:column;align-items:center">
 <div class="hcard"><h2>Chullómetro</h2><p class="kick" id="hnum" style="margin:0 0 8px!important">Pregunta 1 de 10</p><div class="hq" id="hq"></div></div>
 <div class="hbtns"><button id="hyes">¡Sí!</button><button id="hno">No</button></div>
+<button class="wbtn" id="hback2" style="margin-top:14px">Volver</button>
 </div>
 <div class="hres hide" id="hres">
 <div class="hcard" style="padding:16px 16px 12px"><h2>Chullómetro</h2>
@@ -1522,12 +1523,13 @@ function chullDone(pct){
   $("hverd").textContent=v[0];sting(pct>50?[72,76,79,84]:[67,64],0.08,0.4);if(pct>80)confetti();
   say([[pct+" por ciento de quiteñidad.",1.1,1,"look"]].concat(v[1]));
 }
-function closeChull(){inChull=false;H=null;stopSpeech();$("vChull").classList.add("hide");$("vShow").classList.remove("hide");hideBubble(0);scheduleIdle(3000);}
-$("chullBtn").onclick=()=>{if(!played)startChull();};
+function showPlay(){if(!played&&phase==="idle")$("play").classList.add("on");}
+function closeChull(){inChull=false;H=null;stopSpeech();$("vChull").classList.add("hide");$("vShow").classList.remove("hide");hideBubble(0);showPlay();scheduleIdle(3000);}
+$("chullBtn").onclick=()=>{if(!played){showPlay();startChull();}};
 $("hyes").onclick=()=>chullAns(true);$("hno").onclick=()=>chullAns(false);
 $("hagain").onclick=()=>{quiet();H={k:0,yes:0};$("hres").classList.add("hide");$("hask").classList.remove("hide");chullQ();say([["¡Siguiente valiente!",1.3,1.05,"wow"]]);};
-$("hback").onclick=closeChull;
-$("edBtn").onclick=()=>{if(played)return;setEdition(!QUITO);sting([72,79],0.08,0.2);say(QUITO?[["¡Edición Fiestas de Quito!",1.4,1.1,"wow"],["¡Que viva Quito!",1.4,1.15,"wow"]]:[["Volvemos a la edición normal.",1,1],["Qué aburrido.",0.7,0.85,"sus"]]);scheduleIdle(7000);};
+$("hback").onclick=closeChull;$("hback2").onclick=closeChull;
+$("edBtn").onclick=()=>{if(played)return;showPlay();setEdition(!QUITO);sting([72,79],0.08,0.2);say(QUITO?[["¡Edición Fiestas de Quito!",1.4,1.1,"wow"],["¡Que viva Quito!",1.4,1.15,"wow"]]:[["Volvemos a la edición normal.",1,1],["Qué aburrido.",0.7,0.85,"sus"]]);scheduleIdle(7000);};
 $("startQ").onclick=()=>{setEdition(true);$("start").click();};
 try{if(location.hash==="#quito")setEdition(true);}catch(e){}
 function confetti(){
