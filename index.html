@@ -428,40 +428,77 @@ let phase="splash",flyT0=0,landT0=0,played=false,pitchMul=1;
 
 function pickVoice(){
   if(!S)return null;
-  const vs=S.getVoices().filter(v=>/^es/i.test(v.lang));
+  let all=[];try{all=S.getVoices()||[];}catch(e){}
+  const vs=all.filter(v=>/^es/i.test(v.lang));
   const pref=["es-MX","es-US","es-419","es-CO","es-AR","es-CL","es-PE","es-EC","es-ES"];
-  const rank=v=>{const l=v.lang.replace("_","-");let i=pref.indexOf(l);if(i<0)i=9;return i*2-(/google/i.test(v.name)?1:0);};
+  const rank=v=>{const l=v.lang.replace("_","-");let i=pref.indexOf(l);if(i<0)i=9;return i*2-(/google|natural|online/i.test(v.name)?1:0);};
   vs.sort((a,b)=>rank(a)-rank(b));
   return vs[0]||null;
 }
+let speechBroken=false,speechFails=0;
 function refreshVoice(){
   voice=pickVoice();
-  $("vinfo").textContent=!S?"Tu navegador no tiene voz: solo subtítulos.":voice?"Voz: "+voice.name:"No hay voz en español en este equipo: solo subtítulos.";
+  $("vinfo").textContent=!S||speechBroken?"Voz de muñeco: este navegador no deja hablar al presentador.":voice?"Voz: "+voice.name:"Voz del sistema";
 }
-if(S){refreshVoice();S.onvoiceschanged=refreshVoice;let n=0;const iv=setInterval(()=>{refreshVoice();if(voice||++n>10)clearInterval(iv);},300);}else refreshVoice();
+if(S){refreshVoice();try{S.onvoiceschanged=refreshVoice;}catch(e){}let n=0;const iv=setInterval(()=>{refreshVoice();if(voice||++n>10)clearInterval(iv);},300);}else refreshVoice();
 
 function showBubble(t){clearTimeout(bubbleTimer);["bubble","bubble2","bubble3","bubble4","bubble5","bubble6","bubble7","bubble8","bubble9"].forEach(id=>{const b=$(id);b.textContent=t;b.classList.add("on");});}
 function hideBubble(ms){clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>{["bubble","bubble2","bubble3","bubble4","bubble5","bubble6","bubble7","bubble8","bubble9"].forEach(id=>$(id).classList.remove("on"));},ms);}
-function stopSpeech(){token++;talking=false;expr="";try{S&&S.cancel();}catch(e){}}
-
+let keepUtts=[],babbleNodes=[];
+function stopSpeech(){
+  token++;talking=false;expr="";keepUtts=[];
+  babbleNodes.forEach(o=>{try{o.stop();}catch(e){}});babbleNodes=[];
+  try{if(S&&(S.speaking||S.pending))S.cancel();}catch(e){}
+}
+const BF={a:[800,1200],e:[500,1900],i:[320,2300],o:[500,900],u:[350,800]};
+function babble(text,startSec,durSec,pitchMul){
+  if(!AC||muted)return;
+  const syl=(text.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().match(/[^aeiou\s]*[aeiou]+/g)||["a"]);
+  const d=durSec/syl.length,base=175*pitchMul;
+  syl.forEach((s,k)=>{
+    const t=AC.currentTime+startSec+k*d,v=BF[s.slice(-1)]||BF.a,len=Math.max(0.06,d*0.8);
+    const o=AC.createOscillator(),g=AC.createGain(),f1=AC.createBiquadFilter(),f2=AC.createBiquadFilter(),g2=AC.createGain();
+    o.type="sawtooth";const p=base*(0.9+Math.random()*0.25);o.frequency.setValueAtTime(p,t);o.frequency.linearRampToValueAtTime(p*(0.92+Math.random()*0.16),t+len);
+    f1.type="bandpass";f1.frequency.value=v[0];f1.Q.value=5;f2.type="bandpass";f2.frequency.value=v[1];f2.Q.value=7;g2.gain.value=0.6;
+    o.connect(f1);o.connect(f2);f1.connect(g);f2.connect(g2);g2.connect(g);g.connect(master);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.75,t+0.015);g.gain.setValueAtTime(0.75,t+len*0.6);g.gain.linearRampToValueAtTime(0,t+len);
+    o.start(t);o.stop(t+len+0.02);babbleNodes.push(o);
+  });
+}
 function say(line,done,nb){
+  const hadSpeech=S&&(S.speaking||S.pending);
   stopSpeech();const my=token;
   if(nb)hideBubble(0);else showBubble(line.map(s=>s[0]).join(" "));
   talking=true;
-  let safety=0;
-  const finish=()=>{if(my!==token)return;clearTimeout(safety);talking=false;expr="";hideBubble(1400);done&&done();};
+  let safety=0,started=false;
+  const finish=()=>{if(my!==token)return;clearTimeout(safety);talking=false;expr="";keepUtts=[];hideBubble(1400);done&&done();};
   const chars=line.reduce((a,s)=>a+s[0].length,0);
-  if(S&&voice&&!muted){
-    safety=setTimeout(finish,chars*160+4000);
-    line.forEach((s,k)=>{
-      const u=new SpeechSynthesisUtterance(s[0]);u.voice=voice;u.lang=voice.lang;
-      u.pitch=Math.max(0,Math.min(2,1.3*s[1]));u.rate=Math.max(0.5,1.05*s[2]);
-      u.onstart=()=>{if(my!==token)return;expr=s[3]||"";pitchMul=s[1];};
-      u.onboundary=()=>{if(my===token)jawT=10+Math.random()*10;};
-      if(k===line.length-1){u.onend=finish;u.onerror=finish;}
-      S.speak(u);
-    });
-  }else{
+  const fallback=()=>{
+    let t=0;
+    line.forEach(s=>{const at=t,dur=s[0].length*62/s[2];setTimeout(()=>{if(my===token){expr=s[3]||"";pitchMul=s[1];}},at);babble(s[0],at/1000,dur/1000,s[1]);t+=dur+260;});
+    safety=setTimeout(finish,t);
+  };
+  let failedHere=false;
+  const fail=()=>{if(my!==token||failedHere||started)return;failedHere=true;if(++speechFails>=2)speechBroken=true;refreshVoice();try{S.cancel();}catch(e){}clearTimeout(safety);fallback();};
+  if(S&&!muted&&!speechBroken){
+    const go=()=>{
+      if(my!==token)return;
+      safety=setTimeout(finish,chars*160+4000);
+      line.forEach((s,k)=>{
+        const u=new SpeechSynthesisUtterance(s[0]);
+        if(voice){u.voice=voice;u.lang=voice.lang;}else u.lang=QUITO?"es-EC":"es-MX";
+        u.pitch=Math.max(0,Math.min(2,1.3*s[1]));u.rate=Math.max(0.5,1.05*s[2]);
+        u.onstart=()=>{if(my!==token)return;started=true;speechFails=0;expr=s[3]||"";pitchMul=s[1];};
+        u.onboundary=()=>{if(my===token)jawT=10+Math.random()*10;};
+        if(k===line.length-1){u.onend=finish;u.onerror=e=>{if(my!==token||failedHere)return;if(!started&&e&&e.error&&e.error!=="interrupted"&&e.error!=="canceled")fail();else finish();};}
+        keepUtts.push(u);
+        try{S.speak(u);}catch(e){}
+      });
+      setTimeout(()=>{if(!started&&!S.speaking)fail();},3500);
+    };
+    if(hadSpeech)setTimeout(go,80);else go();
+  }else if(!muted)fallback();
+  else{
     let t=0;
     line.forEach(s=>{const at=t;setTimeout(()=>{if(my===token){expr=s[3]||"";pitchMul=s[1];}},at);t+=s[0].length*62/s[2]+260;});
     safety=setTimeout(finish,t);
@@ -546,7 +583,7 @@ function landed(){
 }
 
 $("start").onclick=()=>{
-  if(S){try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;S.speak(u);}catch(e){}}
+  if(S){try{S.cancel();const u=new SpeechSynthesisUtterance("Hola");u.volume=0;u.rate=2;keepUtts.push(u);S.speak(u);refreshVoice();}catch(e){}}
   audioInit();if(AC){AC.resume();startMusic();}
   $("splash").classList.add("off");flyIn();
 };
