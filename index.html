@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trivia entretenida</title>
+<title>Trivia Weveana</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
 <style>
@@ -53,7 +53,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 <main class="app">
 <div class="top"><button class="chip hide" id="quit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Terminar</span></button><button class="chip" id="music" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><span id="musicTxt">Música</span></button><button class="chip" id="mute" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span id="muteTxt">Sonido</span></button></div>
 <div class="view" id="vShow">
-<h1 class="logo"><span class="t1">Trivia</span><span class="t2" id="t2">entretenida</span></h1>
+<h1 class="logo"><span class="t1">Trivia</span><span class="t2" id="t2">Weveana</span><span class="t3" id="t3">Fiestas de Quito</span></h1>
 
 <style>
 .bwrap{height:clamp(86px,13vh,112px);width:min(100%,520px);display:flex;align-items:flex-end;justify-content:center;margin-top:10px}
@@ -331,6 +331,8 @@ body.quito{background:linear-gradient(175deg,#4FB3EC 0%,#1B76C8 45%,#0D3B8C 100%
 body.quito .flags{display:flex}
 .flags span{width:4.6%;height:26px;clip-path:polygon(0 0,100% 0,50% 100%);background:#D62828}
 .flags span:nth-child(2n){background:#0B3D91}
+.logo .t3{display:none;margin:6px auto 0;width:max-content;font-size:clamp(15px,3.6vw,20px);font-weight:700;background:#fff;color:#D62828;padding:2px 12px 3px;border-radius:999px;box-shadow:0 3px 0 #0B3D91}
+body.quito .logo .t3{display:block}
 body.quito .logo .t2{background:#D62828;box-shadow:0 4px 0 #0B3D91}
 body.quito .logo .t1{text-shadow:0 5px 0 #D62828,0 9px 0 rgba(0,0,0,.18)}
 .qscarf{display:none}body.quito .qscarf{display:inline}
@@ -395,7 +397,7 @@ body.quito .s{background:#D62828!important;opacity:.6}body.quito .s:nth-of-type(
 const $=id=>document.getElementById(id);
 const S=window.speechSynthesis||null;
 
-let GREET=[["¡Bienvenidos",1.35,1.1,"wow"],["a tu trivia entretenida!",1.05,1],["Soy Tito, su presentador favorito.",1,1],["Bueno, el único.",0.7,0.85,"sus"]];
+let GREET=[["¡Bienvenidos",1.35,1.1,"wow"],["a la Trivia Weveana!",1.05,1],["Soy Tito, su presentador favorito.",1,1],["Bueno, el único.",0.7,0.85,"sus"]];
 const PLAYED=[["¡Por fin!",1.6,1.15,"wow"],["Pensé que me iba a jubilar aquí.",0.9,0.95,"sus"],["¿Cuántos juegan?",1.2,1,"look"],["¿Solito o en equipos?",1.1,1]];
 const MODE_IDLE=[
 [["Tranquilo,",1,0.9],["no hay respuesta incorrecta.",1.1,1],["Todavía.",0.6,0.8,"sus"]],
@@ -1462,7 +1464,7 @@ const QFBANK=[
   {q:"Un lugar para visitar en Quito",a:[["El Panecillo",30,["panecillo","virgen del panecillo"]],["Centro Histórico",24,["centro","centro historico","plaza grande"]],["Mitad del Mundo",16,["mitad del mundo","mitad","linea ecuatorial"]],["TelefériQo",13,["teleferico","telferico","teleferiqo"]],["La Ronda",9,["la ronda","ronda"]]]},
   {q:"Algo que se grita en las fiestas",a:[["¡Viva Quito!",38,["viva quito","viva"]],["¡Salud!",20,["salud"]],["¡Otra, otra!",14,["otra","otra otra"]],["¡Achachay!",10,["achachay"]],["¡Fiesta!",8,["fiesta"]]]}
 ];
-const QGREET=[["¡Bienvenidos",1.35,1.1,"wow"],["a la trivia de las Fiestas de Quito!",1.05,1],["Soy Tito, su chulla presentador.",1,1],["¡Que viva Quito!",1.4,1.15,"wow"]];
+const QGREET=[["¡Bienvenidos",1.35,1.1,"wow"],["a la Trivia Weveana de las Fiestas de Quito!",1.05,1],["Soy Tito, su chulla presentador.",1,1],["¡Que viva Quito!",1.4,1.15,"wow"]];
 const QIDLE=[
   [["¡Achachay!",1.4,1.1,"wow"],["Qué frío hace aquí arriba.",0.9,0.95,"sad"]],
   [["Si no presionan jugar,",1,1,"look"],["me voy en la chiva.",1.2,1.05,"sus"]],
@@ -1483,7 +1485,7 @@ function setEdition(q){
   QUITO=q;document.body.classList.toggle("quito",q);
   BANK=q?QBANK:ED0.BANK;NBANK=q?QNBANK:ED0.NBANK;GWORDS=q?QGWORDS:ED0.GWORDS;FBANK=q?QFBANK:ED0.FBANK;
   IDLE=q?QIDLE:ED0.IDLE;GREET=q?QGREET:ED0.GREET;FRUITS[3]=q?NARANJILLA:ED0.fruit;idleSet=IDLE;
-  $("t2").textContent=q?"Fiestas de Quito":"entretenida";document.title=q?"Trivia Fiestas de Quito":"Trivia entretenida";
+  document.title=q?"Trivia Weveana · Fiestas de Quito":"Trivia Weveana";
   $("chullBtn").classList.toggle("hide",!q);$("edBtn").textContent=q?"Cambiar a edición normal":"Edición Fiestas de Quito";
 }
 const CHULLQ=[

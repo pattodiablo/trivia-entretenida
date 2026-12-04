@@ -1,4 +1,4 @@
-# Trivia entretenida
+# Trivia Weveana
 
 Juego web de trivias con Tito, un presentador cómico hecho de formas simples, por [Weveana](https://www.weveana.com).
 
