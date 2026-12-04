@@ -11,7 +11,7 @@ Modo **1 jugador** o **2 equipos** en un solo teléfono. El torneo recorre 5 isl
 1. **Pregunta clásica**: cuatro opciones; en equipos, pulsador y robo.
 2. **Corte perfecto**: parte las frutas justo por la mitad.
 3. **El más cercano**: respuestas numéricas en secreto, gana quien quede más cerca.
-4. **Caras y gestos**: 60 segundos para adivinar mímicas.
+4. **Caras y gestos** (equipos): 60 segundos para adivinar mímicas. En solitario, **Topa topos**: 30 segundos para golpear muñecos.
 5. **100 IAs dicen**: adivina las respuestas más populares del tablero.
 
 ## Técnico

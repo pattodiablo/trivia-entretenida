@@ -14,7 +14,8 @@
    LAYOUT: logo arriba, globo de diálogo, presentador al centro, botón Jugar abajo */
 :root{color-scheme:light;--y:#FFD23F;--yd:#3A2A00;--navy:#0B1F63;--ink:#13204F}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html{height:100%}
+body{height:100vh;height:100svh}
 body{margin:0;font:17px/1.4 Fredoka,"Trebuchet MS",system-ui,sans-serif;color:#fff;overflow:hidden;background:linear-gradient(170deg,#1E3FB0 0%,#1786C4 58%,#12B5B0 100%);-webkit-tap-highlight-color:transparent;user-select:none}
 button{font:inherit;cursor:pointer;border:0}
 button:focus-visible{outline:3px solid #fff;outline-offset:4px}
@@ -226,6 +227,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 @keyframes dropin{from{transform:translate(-50%,-70px);opacity:0}}
 .nout{font-size:18px;font-weight:600;text-align:center;min-height:26px;margin:0}
 @media(max-height:720px){.mini{width:44px;height:66px}.b3{min-height:52px;font-size:15px}.rbar{margin:6px 0 6px}#vNum .qcard{font-size:18px;padding:10px 14px;margin:6px 0}.who{margin:0 0 6px;padding:4px 12px;font-size:14px}.ndisp{font-size:32px;padding:4px 12px}.ndisp small{font-size:15px}.nline{height:140px;margin-top:22px}}
+@media(max-height:660px){#vNum.entry .rhead{display:none}.pad{min-height:150px;gap:6px}}
 </style>
 <div class="view hide" id="vNum">
 <div class="rhead"><svg class="mini" viewBox="220 -10 240 370" aria-hidden="true"><g id="ntChar"></g></svg><div class="bubble2 b3" id="bubble5" aria-live="polite"></div></div>
@@ -297,6 +299,29 @@ button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 <button class="dgive" id="dgive" type="button">Rendirse</button>
 <button class="big hide" id="dnext" style="margin-top:8px">Siguiente pregunta</button>
 <div class="dbig" id="dbig" aria-hidden="true">✗</div>
+</div>
+<style>
+#vWhack{overflow-y:auto;overflow-x:hidden}
+.holes{width:min(100%,calc(100svh - 300px),520px);aspect-ratio:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px auto 0;flex:none;position:relative}
+.hole{position:relative;overflow:hidden;border-radius:20px;background:rgba(11,31,99,.22);touch-action:none;cursor:pointer;padding:0}
+.hback{position:absolute;left:10%;right:10%;bottom:8%;height:26%;border-radius:50%;background:#2A1A10}
+.mole{position:absolute;left:14%;right:14%;bottom:14%;height:78%;transform:translateY(105%);transition:transform .16s ease-out}
+.mole svg{width:100%;height:100%;display:block}
+.hole.up .mole{transform:translateY(0)}
+.hole.hit .mole{transform:translateY(18%) scaleY(.8);transition:transform .08s}
+.lip{position:absolute;left:4%;right:4%;bottom:0;height:18%;border-radius:50% 50% 14px 14px;background:#7A5A3A;box-shadow:inset 0 6px 0 #5E4329}
+.hpop{position:absolute;left:0;right:0;top:8%;text-align:center;font-size:clamp(20px,6vw,30px);font-weight:700;color:#fff;text-shadow:0 3px 0 #0B1F63;opacity:0;pointer-events:none}
+.hpop.gold{color:#FFD23F}.hpop.neg{color:#FF8FB1}
+.hpop.show{animation:hpop .7s ease-out}
+@keyframes hpop{0%{opacity:1;transform:translateY(10px) scale(.8)}30%{opacity:1;transform:translateY(-6px) scale(1.15)}100%{opacity:0;transform:translateY(-26px)}}
+.wcd{position:fixed;left:0;right:0;top:45%;text-align:center;font-size:clamp(56px,14vw,96px);font-weight:700;color:#fff;text-shadow:0 6px 0 var(--navy);pointer-events:none}
+</style>
+<div class="view hide" id="vWhack">
+<div class="rhead"><svg class="mini" viewBox="220 -10 240 370" aria-hidden="true"><g id="wtChar"></g></svg><div class="bubble2 b3" id="bubble8" aria-live="polite"></div></div>
+<div class="rbar"><span id="wlabel"></span><div class="score" id="wscore"></div></div>
+<div class="gtrow"><div class="tbar" id="wtbar"><i id="wtfill"></i></div><span class="gtime" id="wtime">30 s</span></div>
+<div class="holes" id="holes"></div>
+<div class="wcd" id="wcd"></div>
 </div>
 </main>
 
@@ -373,8 +398,8 @@ function refreshVoice(){
 }
 if(S){refreshVoice();S.onvoiceschanged=refreshVoice;let n=0;const iv=setInterval(()=>{refreshVoice();if(voice||++n>10)clearInterval(iv);},300);}else refreshVoice();
 
-function showBubble(t){clearTimeout(bubbleTimer);["bubble","bubble2","bubble3","bubble4","bubble5","bubble6","bubble7"].forEach(id=>{const b=$(id);b.textContent=t;b.classList.add("on");});}
-function hideBubble(ms){clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>{["bubble","bubble2","bubble3","bubble4","bubble5","bubble6","bubble7"].forEach(id=>$(id).classList.remove("on"));},ms);}
+function showBubble(t){clearTimeout(bubbleTimer);["bubble","bubble2","bubble3","bubble4","bubble5","bubble6","bubble7","bubble8"].forEach(id=>{const b=$(id);b.textContent=t;b.classList.add("on");});}
+function hideBubble(ms){clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>{["bubble","bubble2","bubble3","bubble4","bubble5","bubble6","bubble7","bubble8"].forEach(id=>$(id).classList.remove("on"));},ms);}
 function stopSpeech(){token++;talking=false;expr="";try{S&&S.cancel();}catch(e){}}
 
 function say(line,done,nb){
@@ -613,6 +638,7 @@ $("skipBtn").onclick=()=>{
 function startTournament(mode,names){
   quiet();$("vShow").classList.add("hide");$("vMap").classList.remove("hide");$("cMap").classList.add("hide");
   const cols=mode==="solo"?[{head:"#3FB8A0",jaw:"#2E9C86",feet:"#22806E",brow:"#0E3B33",pupil:"#0B2A25",hat:"#FFD23F"}]:TEAM.map(t=>Object.assign({hat:"#FFD23F"},t.c));
+  ROUNDS[3]=mode==="solo"?WHACK_R:GES_R;
   T={mode,at:-1,done:0,reach:0,players:names.map((n,i)=>({name:n,c:cols[i],pts:0,shown:0}))};
   const offs=mode==="solo"?[[42,-14]]:[[-62,-12],[62,-20]];
   flyers=[{id:"fl_t",p:"ft",s:0.3,ox:-6,oy:-78,isle:0,to:0,from:0,t0:0,dur:1,prop:0}].concat(T.players.map((p,i)=>({id:"fl"+i,p:"k"+i,s:0.2,ox:offs[i][0],oy:offs[i][1],isle:0,to:0,from:0,t0:0,dur:1,prop:i})));
@@ -633,7 +659,7 @@ function enterRound(i){
     if(i===0)return startClassic(i);
     if(i===1)return startCut(i);
     if(i===2)return startNum(i);
-    if(i===3)return startGes(i);
+    if(i===3)return T.mode==="solo"?startWhack(i):startGes(i);
     if(i===4)return startFeud(i);
     card({icon:r.i,c:r.c,kick:"En construcción",title:r.n,text:"Aquí se juega esta ronda. Por ahora, simula el resultado para ver cómo avanza el torneo.",btn:"Terminar ronda (demo)",fn:()=>finishRound(i)});
   }});
@@ -972,7 +998,7 @@ function startEntry(){
   if(!N)return;const t=N.order[N.step],p=T.players[t];N.phase="entry";N.entry="";drawEntry();
   const w=$("nwho");w.classList.remove("hide");w.style.setProperty("--c",T.mode==="solo"?"rgba(11,31,99,.35)":p.c.head);
   w.textContent=T.mode==="solo"?"Escribe tu respuesta":"Responde "+p.name+" (en secreto)";
-  $("ndisp").classList.remove("hide");$("npad").classList.remove("hide");
+  $("ndisp").classList.remove("hide");$("npad").classList.remove("hide");$("vNum").classList.add("entry");
 }
 function drawEntry(){
   const d=$("ndisp");d.textContent=N.entry?fmt(+N.entry,N.q):"?";d.style.fontSize=N.entry.length+(N.q.u||"").length>12?"28px":"";
@@ -995,7 +1021,7 @@ function numKey(k){
   drawEntry();
 }
 function numReveal(){
-  N.phase="reveal";const q=N.q,a=q.a,ids=Object.keys(N.g).map(Number);
+  N.phase="reveal";$("vNum").classList.remove("entry");const q=N.q,a=q.a,ids=Object.keys(N.g).map(Number);
   $("npad").classList.add("hide");$("ndisp").classList.add("hide");$("nwho").classList.add("hide");
   const vals=ids.map(t=>N.g[t]).concat([a]);let lo=Math.min(...vals),hi=Math.max(...vals),pad=(hi-lo)*0.18||Math.max(1,a*0.15);lo-=pad;hi+=pad;if(lo<0&&Math.min(...vals)>=0)lo=0;
   const pos=v=>((v-lo)/(hi-lo)*100).toFixed(2)+"%";
@@ -1224,6 +1250,70 @@ $("dgive").onclick=()=>{if(!F)return;
   if(F.phase==="play"){if(T.mode==="solo"){say([["¿Te rindes?",1.2,1,"wow"],["Bueno, aquí están las respuestas.",0.9,0.95,"sus"]],()=>endFeudQ(0));F.phase="done";}else{F.strikes=2;feudMiss("");}}
   else if(F.phase==="steal")feudMiss("");};
 $("dnext").onclick=()=>{$("dnext").classList.add("hide");nextFeud();};
+const GES_R=ROUNDS[3];
+const WHACK_R={n:"Topa topos",i:"!",c:"#21B38A",r:"Golpea a los muñecos que salen de los hoyos: 10 puntos cada uno, 30 los dorados. ¡Pero a Tito no le pegues, que resta 20! Tienes 30 segundos.",
+  l:[["Cuarta parada:",1.3,1.05,"wow"],["Topa topos.",1.2,1],["Golpea a todos los que salgan.",1,1,"look"],["Menos a mí. Por favor.",0.8,0.9,"sad"]]};
+var W=null;let inWhack=false;
+$("wtChar").innerHTML=$("qtChar").innerHTML.replace(/id="qt/g,'id="wt');
+const WHACK_MS=30000;
+const MOLE_C=[{head:"#3FB8A0",jaw:"#2E9C86",feet:"#22806E",brow:"#0E3B33",pupil:"#0B2A25"},{head:"#E86C9A",jaw:"#CF5683",feet:"#B04470",brow:"#4B1528",pupil:"#2E0C19"},
+  {head:"#8B6CF0",jaw:"#6F52D6",feet:"#5A40B8",brow:"#26215C",pupil:"#1A1640"},{head:"#4AA8FF",jaw:"#2F8BE0",feet:"#1E6FC0",brow:"#0C2C55",pupil:"#08213F"}];
+const GOLD_C={head:"#FFD23F",jaw:"#E0A800",feet:"#C79A00",brow:"#7A5200",pupil:"#3A2A00"};
+$("holes").innerHTML=Array.from({length:9},(_,k)=>`<button class="hole" id="h${k}" aria-label="Hoyo ${k+1}"><span class="hback"></span><span class="mole" id="mo${k}"></span><span class="lip"></span><span class="hpop" id="hp${k}"></span></button>`).join("");
+function whackHud(){
+  $("wlabel").textContent="Topa topos · Golpes: "+W.hits;
+  $("wscore").innerHTML=`<div class="sc" style="--c:${T.players[0].c.head}"><i></i><span>${esc(T.players[0].name)}</span><b>${T.players[0].pts}</b></div><div class="sc"><span>Ronda</span><b>${W.score}</b></div>`;
+}
+function startWhack(i){
+  quiet();inWhack=true;
+  W={i,score:0,hits:0,holes:Array.from({length:9},()=>({up:false,type:null,t:0,hit:false})),running:false,next:0,toyAt:0};
+  $("vMap").classList.add("hide");$("vWhack").classList.remove("hide");
+  W.holes.forEach((_,k)=>{$("h"+k).classList.remove("up","hit");});$("wtfill").style.width="100%";$("wtime").textContent="30 s";$("wcd").textContent="";whackHud();
+  say([["¡Topa topos!",1.4,1.1,"wow"],["Golpea a todos los muñecos que salgan.",1,1,"look"],["Los dorados valen más.",1.2,1.05,"wow"],["Y si me golpeas a mí, te quito puntos.",0.8,0.9,"sus"]],()=>{
+    const g=gen;["3","2","1","¡Ya!"].forEach((s,k)=>setTimeout(()=>{if(g!==gen||!W)return;$("wcd").textContent=s;sting([k<3?67:79],0.1,k<3?0.15:0.35);
+      if(k===3){setTimeout(()=>{if(W)$("wcd").textContent="";},500);W.running=true;W.t0=performance.now();W.next=W.t0+300;requestAnimationFrame(whackLoop);}},k*650));
+  });
+}
+function popMole(k,now,el){
+  const h=W.holes[k],r=Math.random(),type=r<0.12?"gold":r<0.26?"tito":"mole";
+  const c=type==="gold"?GOLD_C:type==="tito"?TITO_C:MOLE_C[Math.floor(Math.random()*MOLE_C.length)];
+  $("mo"+k).innerHTML=`<svg viewBox="226 36 228 286" aria-hidden="true">${charSVG("mm"+k,c,false,false)}${type==="tito"?'<g fill="#FF5C8D"><path d="M340 266 L310 252 V280 Z"/><path d="M340 266 L370 252 V280 Z"/><circle cx="340" cy="266" r="7"/></g>':""}${type==="gold"?'<path d="M290 60 L290 20 L315 40 L340 8 L365 40 L390 20 L390 60 Z" fill="#fff" stroke="#E0A800" stroke-width="8"/>':""}</svg>`;
+  const stay=Math.max(650,1300-el*22)+Math.random()*250;
+  Object.assign(h,{up:true,type,t:now+stay,hit:false});
+  const b=$("h"+k);b.classList.remove("hit");b.classList.add("up");
+}
+function whackLoop(now){
+  if(!W||!inWhack||!W.running)return;
+  const el=(now-W.t0)/1000,left=WHACK_MS-(now-W.t0);
+  $("wtfill").style.width=Math.max(0,left/WHACK_MS*100)+"%";$("wtbar").classList.toggle("low",left<8000);$("wtime").textContent=Math.max(0,Math.ceil(left/1000))+" s";
+  W.holes.forEach((h,k)=>{if(h.up&&now>h.t){h.up=false;$("h"+k).classList.remove("up");}});
+  if(now>=W.next&&left>600){
+    const free=W.holes.map((h,k)=>h.up?-1:k).filter(k=>k>=0);
+    if(free.length){popMole(free[Math.floor(Math.random()*free.length)],now,el);if(Math.random()<Math.min(0.45,el/40)&&free.length>2){const f2=W.holes.map((h,k)=>h.up?-1:k).filter(k=>k>=0);popMole(f2[Math.floor(Math.random()*f2.length)],now,el);}}
+    W.next=now+Math.max(380,820-el*16)+Math.random()*200;
+  }
+  if(left<=0)return endWhack();
+  requestAnimationFrame(whackLoop);
+}
+function whackHit(k){
+  if(!W||!W.running)return;const h=W.holes[k];if(!h.up||h.hit)return;
+  h.hit=true;h.t=performance.now()+260;const b=$("h"+k);b.classList.add("hit");
+  const pts=h.type==="gold"?30:h.type==="tito"?-20:10;W.score+=pts;T.players[0].pts=Math.max(0,T.players[0].pts+pts);if(pts>0)W.hits++;
+  const pop=$("hp"+k);pop.textContent=(pts>0?"+":"")+pts;pop.className="hpop show"+(pts<0?" neg":h.type==="gold"?" gold":"");
+  if(AC){noise(AC.currentTime,0.08,0.5,"lowpass",900,sfx);sting([pts<0?52:pts>10?88:76],0.05,0.12);}
+  if(h.type==="tito"&&!talking)say([[rnd(["¡Oye, a mí no!","¡Auch! ¡Era yo!","¡Eso fue personal!"]),1.4,1.15,"sad"]]);
+  whackHud();
+}
+function endWhack(){
+  W.running=false;W.holes.forEach((h,k)=>{h.up=false;$("h"+k).classList.remove("up");});$("wtime").textContent="0 s";
+  if(AC)tone(AC.currentTime,48,0.6,"sawtooth",0.12,sfx,900);
+  const s=W.score,i=W.i;
+  const line=[["¡Tiempo!",1.5,1.1,"wow"],["Hiciste "+s+" puntos.",1.1,1],s>=250?["¡Qué reflejos!",1.3,1.05,"wow"]:s>=120?["Nada mal.",1,1]:["Los topos se burlan de ti.",0.8,0.9,"sus"]];
+  say(line,()=>card({icon:"!",c:WHACK_R.c,kick:"Ronda 4 terminada",title:(s>=0?"+":"")+s+" puntos",text:W.hits+" golpes acertados. Los puntos ya se suman al torneo.",btn:"Volver al mapa",fn:()=>{
+    inWhack=false;W=null;$("vWhack").classList.add("hide");$("vMap").classList.remove("hide");afterRound(i);}}));
+}
+for(let k=0;k<9;k++)$("h"+k).addEventListener("pointerdown",e=>{e.preventDefault();whackHit(k);});
+document.addEventListener("keydown",e=>{if(!W||!W.running)return;const m="789456123".indexOf(e.key);if(m>=0)whackHit(m);});
 function confetti(){
   const cs=["#FFD23F","#FF5C8D","#7CF2D8","#fff","#8B6CF0"];
   for(let k=0;k<48;k++){const d=document.createElement("div");d.className="conf";d.style.left=Math.random()*100+"vw";d.style.background=cs[k%cs.length];
@@ -1251,8 +1341,8 @@ $("quit").onclick=()=>{wasRunning=pauseTimer();$("qov").classList.remove("off");
 $("qno").onclick=()=>{$("qov").classList.add("off");if(wasRunning)resumeTimer();};
 $("qyes").onclick=()=>{sting([67,64,60],0.1,0.4);resetAll();};
 function resetAll(){
-  gen++;T=null;Q=null;inRound=false;inCut=false;C=null;inNum=false;N=null;inGes=false;G=null;inFeud=false;F=null;clearInterval(gTick);keepAwake(false);stopTimer();quiet();stopSpeech();["bubble","bubble2","bubble3"].forEach(id=>$(id).classList.remove("on"));
-  ["vMap","vRound","vCut","vNum","vGes","vFeud"].forEach(id=>$(id).classList.add("hide"));$("vShow").classList.remove("hide");
+  gen++;T=null;Q=null;inRound=false;inCut=false;C=null;inNum=false;N=null;inGes=false;G=null;inFeud=false;F=null;inWhack=false;W=null;clearInterval(gTick);keepAwake(false);stopTimer();quiet();stopSpeech();["bubble","bubble2","bubble3"].forEach(id=>$(id).classList.remove("on"));
+  ["vMap","vRound","vCut","vNum","vGes","vFeud","vWhack"].forEach(id=>$(id).classList.add("hide"));$("vShow").classList.remove("hide");
   ["panel","rov","qov"].forEach(id=>$(id).classList.add("off"));$("cMap").classList.add("hide");$("quit").classList.add("hide");
   played=false;idleSet=IDLE;showTeams(false);showCtrl("cPlay");flyIn();
 }
@@ -1355,7 +1445,7 @@ function frame(now){
     $("fte").setAttribute("transform",`translate(0 140) scale(1 ${blink}) translate(0 -140)`);
     $("ftpl").setAttribute("cx",290+lk.x);$("ftpr").setAttribute("cx",392+lk.x);
   }
-  [[inRound,"qt"],[inCut,"ct"],[inNum,"nt"],[inGes,"gt"],[inFeud,"dt"]].forEach(([on,m])=>{if(!on)return;
+  [[inRound,"qt"],[inCut,"ct"],[inNum,"nt"],[inGes,"gt"],[inFeud,"dt"],[inWhack,"wt"]].forEach(([on,m])=>{if(!on)return;
     $(m+"h").setAttribute("transform",`rotate(${-jaw+tilt} 240 234)`);
     $(m+"e").setAttribute("transform",`translate(0 140) scale(1 ${blink}) translate(0 -140)`);
     $(m+"pl").setAttribute("cx",290+lk.x);$(m+"pr").setAttribute("cx",392+lk.x);
