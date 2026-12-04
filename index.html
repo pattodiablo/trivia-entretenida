@@ -1342,7 +1342,7 @@ function startFeud(i){
 function nextFeud(){
   if(!F)return;F.k++;if(F.k>=F.list.length)return finishFeud();
   const teams=T.mode!=="solo";
-  Object.assign(F,{q:F.list[F.k],rev:new Set(),missed:null,strikes:0,pot:0,mult:teams&&F.k===F.list.length-1?2:1,ctl:teams?F.k%2:0,phase:"play",orig:teams?F.k%2:0});
+  Object.assign(F,{q:F.list[F.k],rev:new Set(),missed:null,strikes:0,pot:0,why:"",mult:teams&&F.k===F.list.length-1?2:1,ctl:teams?F.k%2:0,phase:"play",orig:teams?F.k%2:0});
   $("dq").textContent="Le preguntamos a 100 IAs: "+F.q.q.charAt(0).toLowerCase()+F.q.q.slice(1)+".";
   feudBoard();feudHud();$("dnext").classList.add("hide");$("dform").classList.remove("hide");$("dgive").classList.remove("hide");$("din").value="";
   $("dhint").textContent=teams?"Responde "+T.players[F.ctl].name:"Escribe una respuesta";
@@ -1368,12 +1368,12 @@ function feudGuess(){
 }
 function feudMiss(txt){
   const teams=T.mode!=="solo";strikeFx();
-  if(F.phase==="steal"){$("dhint").textContent=(txt?"«"+txt+"» no está. ":"")+"El robo falló.";say([["¡No está!",0.9,1,"sad"],["El robo falló.",1,1]],()=>endFeudQ(F.orig));return;}
+  if(F.phase==="steal"){const o=T.players[F.orig].name;F.why="El robo falló: los puntos se quedan con "+o+".";$("dhint").textContent=(txt?"«"+txt+"» no está. ":"")+F.why;say([["¡No está!",0.9,1,"sad"],["El robo falló.",1,1],["Los puntos se quedan con "+o+".",1.1,1,"look"]],()=>endFeudQ(F.orig));return;}
   F.strikes++;feudHud();
   if(F.strikes>=3){
     if(teams){F.phase="steal";F.ctl=1-F.orig;feudHud();$("dhint").textContent="¡Robo! "+T.players[F.ctl].name+": una sola respuesta para quedarse con "+F.pot+" puntos";$("dgive").textContent="No sé";
       say([["¡Tres equis!",1.3,1.05,"wow"],["Robo para "+T.players[F.ctl].name+".",1.3,1.05,"wow"],["Una sola respuesta.",1,1,"look"]]);}
-    else{$("dhint").textContent=(txt?"«"+txt+"» no está. ":"")+"Tres errores.";say([["¡Tres equis!",1.3,1.05,"wow"],["Las IAs no pensaron como tú.",0.8,0.9,"sad"]],()=>endFeudQ(0));}
+    else{F.why="Tres errores: la pregunta termina, pero te quedas con lo que ya encontraste.";$("dhint").textContent=(txt?"«"+txt+"» no está. ":"")+F.why;say([["¡Tres equis!",1.3,1.05,"wow"],["Se acabó esta pregunta.",1,1,"sad"],F.pot?["Pero te quedas con lo que ya encontraste.",1,1,"look"]:["Y no encontraste nada.",0.8,0.9,"sus"]],()=>endFeudQ(0));}
   }else{$("dhint").textContent=(txt?"«"+txt+"» no está en el tablero":"Pasan")+" ("+F.strikes+" de 3)";say(rnd([[["¡Equis!",1.2,1,"sad"],["Las IAs no pensaron en eso.",0.9,0.95,"sus"]],[["No está.",0.8,0.9,"sad"]],[["¡Equis!",1.2,1,"sad"],["Ninguna de las cien.",0.8,0.9,"sus"]],[["¡Equis!",1.2,1,"sad"],["Las IAs se están riendo.",0.9,0.95,"sus"]],[["Nop.",0.8,0.9,"sad"],["Buen intento, humano.",0.9,0.95,"sus"]]]));}
 }
 function strikeFx(){
@@ -1387,7 +1387,7 @@ function endFeudQ(w){
   F.q.a.forEach((a,j)=>{if(!F.rev.has(j)){F.missed.add(j);F.rev.add(j);}});
   feudBoard();feudHud();
   const lleva=T.mode==="solo"?"Te llevas ":T.players[w].name+" se lleva ";
-  $("dhint").textContent=won?lleva+won+" puntos":"Nadie sumó en esta pregunta";
+  $("dhint").textContent=(won?lleva+won+" puntos":"Nadie sumó en esta pregunta")+(F.why&&won?". "+F.why.split(":")[0]:"");F.why="";
   const line=won?[[lleva+won+" puntos.",1.2,1.05,"wow"]]:[["Cero puntos.",0.8,0.9,"sad"],["Las IAs se ríen de ustedes.",0.9,0.95,"sus"]];
   say(line,()=>{if(!F)return;$("dnext").textContent=F.k+1>=F.list.length?"Ver resultados":"Siguiente pregunta";$("dnext").classList.remove("hide");});
 }
